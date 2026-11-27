@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wheelleg-ppo"
+version = "0.1.0"
+description = "PPO (mjlab) task for the wheel-leg robot in urdf/MuJoCo/robot"
+requires-python = ">=3.10"
+dependencies = ["mjlab"]
+
+# mjlab imports every "mjlab.tasks" entry point at startup, which registers the
+# tasks defined in wheelleg_ppo/tasks/__init__.py.
+[project.entry-points."mjlab.tasks"]
+wheelleg = "wheelleg_ppo.tasks"
+
+[tool.setuptools]
+packages = ["wheelleg_ppo", "wheelleg_ppo.tasks", "wheelleg_ppo.scripts"]
+
+[tool.setuptools.package-data]
+wheelleg_ppo = ["assets/*.xml"]

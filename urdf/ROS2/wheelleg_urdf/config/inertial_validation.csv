@@ -1,0 +1,232 @@
+link,coordinate_system,quantity,unit,solidworks_expected,urdf_value,absolute_error,relative_error_percent,status,check_type,message
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,mass,kg,2.1880581712457889,2.1880581712457889,0,0,PASS,numeric,
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,origin.x,m,-1.6106560529749459E-13,-1.610794830853024E-13,-1.3877787807814457E-17,0.0086162329829398577,PASS,numeric,
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,origin.y,m,0.034415306053848099,0.034415306053848099,0,0,PASS,numeric,
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,origin.z,m,6.6485743599464797E-06,6.6485743599464797E-06,0,0,PASS,numeric,
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,ixx,kg*m^2,0.0050859954177641248,0.0050859954177641248,0,0,PASS,numeric,
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,ixy,kg*m^2,-2.0958641845565424E-06,-2.0958641845565288E-06,1.3552527156068805E-20,6.4663193616891468E-13,PASS,numeric,
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,ixz,kg*m^2,9.4810751740379874E-07,9.4810751740336506E-07,-4.3368086899420177E-19,4.5741739310510843E-11,PASS,numeric,
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,iyy,kg*m^2,0.013119828195823866,0.013119828195823866,0,0,PASS,numeric,
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,iyz,kg*m^2,1.2706565897417573E-07,1.2706565897432481E-07,1.4907779871675686E-19,1.1732343728454183E-10,PASS,numeric,
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,izz,kg*m^2,0.00987098822846731,0.00987098822846731,0,0,PASS,numeric,
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,inertial.source,,,,,,PASS,source,"SW effective mass=2.1880581712457889 kg; export mass=2.1880581712457889 kg; measured mass=False; manual origin=False; manual tensor=False; SW inertia override=False; proportional calibration=False. Numeric checks compare the resolved export values, not raw CAD values for edited fields."
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,mass.positive,,,,,,PASS,physical,Mass is positive and finite.
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,mass.magnitude,,,,,,PASS,magnitude,Mass magnitude is within the expected robotics export range.
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,origin.finite,,,,,,PASS,physical,COM origin is finite: -1.610795E-13/3.441531E-2/6.648574E-6
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,origin.magnitude,,,,,,PASS,magnitude,COM origin magnitude is within the expected range.
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,origin.rpy_finite,,,,,,PASS,physical,Inertial orientation must contain three finite angles.
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,inertia.positive_definite,,,,,,PASS,physical,Principal moments are positive: 5.085995E-3/9.870988E-3/1.311983E-2
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,principal_moments.triangle_inequality,,,,,,PASS,physical,"Principal moments satisfy Ix + Iy >= Iz, Ix + Iz >= Iy, Iy + Iz >= Ix."
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,principal_moments.magnitude,,,,,,PASS,magnitude,Principal moment magnitudes are within the expected range.
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,ellipsoid.display,,,,,,PASS,display,Inertia ellipsoid can be displayed.
+base_link,坐标系1 - 底盘_RS02版_四座一致-1,origin.within_selected_geometry_bounds,,,,,,PASS,geometry,"COM=(-1.61079483E-13,0.0344153061,6.64857436E-06); bounds=[-0.0874,0.0874]x[-0.0100038391,0.0774258946]x[-0.0805,0.0805] m."
+thigh_link_1,坐标系1 - 连杆3-RS02-1,mass,kg,0.015878814570679467,0.015878814570679467,0,0,PASS,numeric,
+thigh_link_1,坐标系1 - 连杆3-RS02-1,origin.x,m,-0.00015214613491276729,-0.00015214613491276729,0,0,PASS,numeric,
+thigh_link_1,坐标系1 - 连杆3-RS02-1,origin.y,m,0.0046565384242701346,0.0046565384242701346,0,0,PASS,numeric,
+thigh_link_1,坐标系1 - 连杆3-RS02-1,origin.z,m,0.018473466798722749,0.018473466798722749,0,0,PASS,numeric,
+thigh_link_1,坐标系1 - 连杆3-RS02-1,ixx,kg*m^2,3.8803525840370586E-06,3.8803525840370586E-06,0,0,PASS,numeric,
+thigh_link_1,坐标系1 - 连杆3-RS02-1,ixy,kg*m^2,-1.5929145560987449E-08,-1.5929145560987449E-08,0,0,PASS,numeric,
+thigh_link_1,坐标系1 - 连杆3-RS02-1,ixz,kg*m^2,3.2490748896817258E-06,3.2490748896817266E-06,8.4703294725430034E-22,2.6069973023529608E-14,PASS,numeric,
+thigh_link_1,坐标系1 - 连杆3-RS02-1,iyy,kg*m^2,1.0355824943531305E-05,1.0355824943531307E-05,1.6940658945086007E-21,1.6358579869262731E-14,PASS,numeric,
+thigh_link_1,坐标系1 - 连杆3-RS02-1,iyz,kg*m^2,-1.0263497909310322E-06,-1.0263497909310322E-06,0,0,PASS,numeric,
+thigh_link_1,坐标系1 - 连杆3-RS02-1,izz,kg*m^2,7.7800955751137616E-06,7.7800955751137633E-06,1.6940658945086007E-21,2.1774358401552538E-14,PASS,numeric,
+thigh_link_1,坐标系1 - 连杆3-RS02-1,inertial.source,,,,,,PASS,source,"SW effective mass=0.015878814570679467 kg; export mass=0.015878814570679467 kg; measured mass=False; manual origin=False; manual tensor=False; SW inertia override=False; proportional calibration=False. Numeric checks compare the resolved export values, not raw CAD values for edited fields."
+thigh_link_1,坐标系1 - 连杆3-RS02-1,mass.positive,,,,,,PASS,physical,Mass is positive and finite.
+thigh_link_1,坐标系1 - 连杆3-RS02-1,mass.magnitude,,,,,,PASS,magnitude,Mass magnitude is within the expected robotics export range.
+thigh_link_1,坐标系1 - 连杆3-RS02-1,origin.finite,,,,,,PASS,physical,COM origin is finite: -1.521461E-4/4.656538E-3/1.847347E-2
+thigh_link_1,坐标系1 - 连杆3-RS02-1,origin.magnitude,,,,,,PASS,magnitude,COM origin magnitude is within the expected range.
+thigh_link_1,坐标系1 - 连杆3-RS02-1,origin.rpy_finite,,,,,,PASS,physical,Inertial orientation must contain three finite angles.
+thigh_link_1,坐标系1 - 连杆3-RS02-1,inertia.positive_definite,,,,,,PASS,physical,Principal moments are positive: 2.011606E-6/9.024967E-6/1.09797E-5
+thigh_link_1,坐标系1 - 连杆3-RS02-1,principal_moments.triangle_inequality,,,,,,PASS,physical,"Principal moments satisfy Ix + Iy >= Iz, Ix + Iz >= Iy, Iy + Iz >= Ix."
+thigh_link_1,坐标系1 - 连杆3-RS02-1,principal_moments.magnitude,,,,,,PASS,magnitude,Principal moment magnitudes are within the expected range.
+thigh_link_1,坐标系1 - 连杆3-RS02-1,ellipsoid.display,,,,,,PASS,display,Inertia ellipsoid can be displayed.
+thigh_link_1,坐标系1 - 连杆3-RS02-1,origin.within_selected_geometry_bounds,,,,,,PASS,geometry,"COM=(-0.000152146135,0.00465653842,0.0184734668); bounds=[-0.0175,0.0175]x[-0.004,0.0185]x[-0.0174745317,0.0824522033] m."
+calf_link_1,坐标系1 - 连杆1-2,mass,kg,0.016045735848070283,0.016045735848070283,0,0,PASS,numeric,
+calf_link_1,坐标系1 - 连杆1-2,origin.x,m,0.00019450489392473791,0.00019450489392476566,2.7755575615628914E-17,1.4269859773486576E-11,PASS,numeric,
+calf_link_1,坐标系1 - 连杆1-2,origin.y,m,-0.086826628524578786,-0.086826628524579008,-2.2204460492503131E-16,2.5573330290277846E-13,PASS,numeric,
+calf_link_1,坐标系1 - 连杆1-2,origin.z,m,5.3478414025920351E-05,5.3478414026031373E-05,1.1102230246251565E-16,2.0760208484998167E-10,PASS,numeric,
+calf_link_1,坐标系1 - 连杆1-2,ixx,kg*m^2,4.7498462530298999E-05,4.7498462530298985E-05,-1.3552527156068805E-20,2.8532559653744007E-14,PASS,numeric,
+calf_link_1,坐标系1 - 连杆1-2,ixy,kg*m^2,-1.6499946879201311E-07,-1.6499946879201327E-07,-1.5881867761018131E-22,9.6254053890547439E-14,PASS,numeric,
+calf_link_1,坐标系1 - 连杆1-2,ixz,kg*m^2,4.8036186040571906E-10,4.8036186040566612E-10,-5.2939559203393771E-23,1.1020766544346469E-11,PASS,numeric,
+calf_link_1,坐标系1 - 连杆1-2,iyy,kg*m^2,4.6194655133133668E-05,4.6194655133133668E-05,0,0,PASS,numeric,
+calf_link_1,坐标系1 - 连杆1-2,iyz,kg*m^2,3.0563633369887382E-06,3.0563633369887382E-06,0,0,PASS,numeric,
+calf_link_1,坐标系1 - 连杆1-2,izz,kg*m^2,1.5137406221797232E-06,1.5137406221797215E-06,-1.6940658945086007E-21,1.1191256082361167E-13,PASS,numeric,
+calf_link_1,坐标系1 - 连杆1-2,inertial.source,,,,,,PASS,source,"SW effective mass=0.016045735848070283 kg; export mass=0.016045735848070283 kg; measured mass=False; manual origin=False; manual tensor=False; SW inertia override=False; proportional calibration=False. Numeric checks compare the resolved export values, not raw CAD values for edited fields."
+calf_link_1,坐标系1 - 连杆1-2,mass.positive,,,,,,PASS,physical,Mass is positive and finite.
+calf_link_1,坐标系1 - 连杆1-2,mass.magnitude,,,,,,PASS,magnitude,Mass magnitude is within the expected robotics export range.
+calf_link_1,坐标系1 - 连杆1-2,origin.finite,,,,,,PASS,physical,COM origin is finite: 1.945049E-4/-8.682663E-2/5.347841E-5
+calf_link_1,坐标系1 - 连杆1-2,origin.magnitude,,,,,,PASS,magnitude,COM origin magnitude is within the expected range.
+calf_link_1,坐标系1 - 连杆1-2,origin.rpy_finite,,,,,,PASS,physical,Inertial orientation must contain three finite angles.
+calf_link_1,坐标系1 - 连杆1-2,inertia.positive_definite,,,,,,PASS,physical,Principal moments are positive: 1.305639E-6/4.637857E-5/4.752265E-5
+calf_link_1,坐标系1 - 连杆1-2,principal_moments.triangle_inequality,,,,,,PASS,physical,"Principal moments satisfy Ix + Iy >= Iz, Ix + Iz >= Iy, Iy + Iz >= Ix."
+calf_link_1,坐标系1 - 连杆1-2,principal_moments.magnitude,,,,,,PASS,magnitude,Principal moment magnitudes are within the expected range.
+calf_link_1,坐标系1 - 连杆1-2,ellipsoid.display,,,,,,PASS,display,Inertia ellipsoid can be displayed.
+calf_link_1,坐标系1 - 连杆1-2,origin.within_selected_geometry_bounds,,,,,,PASS,geometry,"COM=(0.000194504894,-0.0868266285,5.3478414E-05); bounds=[-0.005,0.0065]x[-0.1615,0.00992708874]x[-0.0215,0.0215] m."
+wheel_link_1,坐标系1 - N5065电机_改-2,mass,kg,0.47701792602850096,0.47701792602850096,0,0,PASS,numeric,
+wheel_link_1,坐标系1 - N5065电机_改-2,origin.x,m,-2.8657215503491429E-05,-2.8657215503602451E-05,-1.1102230246251565E-16,3.8741482908201369E-10,PASS,numeric,
+wheel_link_1,坐标系1 - N5065电机_改-2,origin.y,m,0.021861035988570934,0.021861035988570934,0,0,PASS,numeric,
+wheel_link_1,坐标系1 - N5065电机_改-2,origin.z,m,-1.838452486002673E-05,-1.8384524859915707E-05,1.1102230246251565E-16,6.0388997435506326E-10,PASS,numeric,
+wheel_link_1,坐标系1 - N5065电机_改-2,ixx,kg*m^2,0.00023001601103843618,0.00023001601103843618,0,0,PASS,numeric,
+wheel_link_1,坐标系1 - N5065电机_改-2,ixy,kg*m^2,-1.1125949498030583E-07,-1.1125949498030614E-07,-3.0440246541951418E-22,2.7359684265454989E-13,PASS,numeric,
+wheel_link_1,坐标系1 - N5065电机_改-2,ixz,kg*m^2,-6.1475882116019515E-08,-6.1475882116019515E-08,0,0,PASS,numeric,
+wheel_link_1,坐标系1 - N5065电机_改-2,iyy,kg*m^2,0.00014915877932848926,0.00014915877932848926,0,0,PASS,numeric,
+wheel_link_1,坐标系1 - N5065电机_改-2,iyz,kg*m^2,-7.1375449874452889E-08,-7.1375449874452969E-08,-7.9409338805090657E-23,1.1125581547264376E-13,PASS,numeric,
+wheel_link_1,坐标系1 - N5065电机_改-2,izz,kg*m^2,0.00023089152188686214,0.00023089152188686214,0,0,PASS,numeric,
+wheel_link_1,坐标系1 - N5065电机_改-2,inertial.source,,,,,,PASS,source,"SW effective mass=0.47701792602850096 kg; export mass=0.47701792602850096 kg; measured mass=False; manual origin=False; manual tensor=False; SW inertia override=False; proportional calibration=False. Numeric checks compare the resolved export values, not raw CAD values for edited fields."
+wheel_link_1,坐标系1 - N5065电机_改-2,mass.positive,,,,,,PASS,physical,Mass is positive and finite.
+wheel_link_1,坐标系1 - N5065电机_改-2,mass.magnitude,,,,,,PASS,magnitude,Mass magnitude is within the expected robotics export range.
+wheel_link_1,坐标系1 - N5065电机_改-2,origin.finite,,,,,,PASS,physical,COM origin is finite: -2.865722E-5/2.186104E-2/-1.838452E-5
+wheel_link_1,坐标系1 - N5065电机_改-2,origin.magnitude,,,,,,PASS,magnitude,COM origin magnitude is within the expected range.
+wheel_link_1,坐标系1 - N5065电机_改-2,origin.rpy_finite,,,,,,PASS,physical,Inertial orientation must contain three finite angles.
+wheel_link_1,坐标系1 - N5065电机_改-2,inertia.positive_definite,,,,,,PASS,physical,Principal moments are positive: 1.491586E-4/2.300119E-4/2.308959E-4
+wheel_link_1,坐标系1 - N5065电机_改-2,principal_moments.triangle_inequality,,,,,,PASS,physical,"Principal moments satisfy Ix + Iy >= Iz, Ix + Iz >= Iy, Iy + Iz >= Ix."
+wheel_link_1,坐标系1 - N5065电机_改-2,principal_moments.magnitude,,,,,,PASS,magnitude,Principal moment magnitudes are within the expected range.
+wheel_link_1,坐标系1 - N5065电机_改-2,ellipsoid.display,,,,,,PASS,display,Inertia ellipsoid can be displayed.
+wheel_link_1,坐标系1 - N5065电机_改-2,origin.within_selected_geometry_bounds,,,,,,PASS,geometry,"COM=(-2.86572155E-05,0.021861036,-1.83845249E-05); bounds=[-0.0286791176,0.0283098667]x[-0.0349,0.056]x[-0.0286129349,0.0283760494] m."
+thigh_link_2,坐标系1 - 连杆3-RS02-3,mass,kg,0.010481247941619204,0.0104812479416192,-3.4694469519536142E-18,3.3101468177057874E-14,PASS,numeric,
+thigh_link_2,坐标系1 - 连杆3-RS02-3,origin.x,m,7.7715611723760958E-16,7.7715611723760958E-16,0,0,PASS,numeric,
+thigh_link_2,坐标系1 - 连杆3-RS02-3,origin.y,m,-5.3429483060085659E-16,-5.3429483060085659E-16,0,0,PASS,numeric,
+thigh_link_2,坐标系1 - 连杆3-RS02-3,origin.z,m,0.033233842498819,0.033233842498819,0,0,PASS,numeric,
+thigh_link_2,坐标系1 - 连杆3-RS02-3,ixx,kg*m^2,2.3166486832142473E-06,2.3166486832142477E-06,4.2351647362715017E-22,1.82814285435606E-14,PASS,numeric,
+thigh_link_2,坐标系1 - 连杆3-RS02-3,ixy,kg*m^2,2.2653999291208025E-20,2.2660883937900628E-20,6.8846466926030485E-24,0.030390425125840656,PASS,numeric,
+thigh_link_2,坐标系1 - 连杆3-RS02-3,ixz,kg*m^2,-2.928457707368223E-06,-2.9284577073682239E-06,-8.4703294725430034E-22,2.8924199421528298E-14,PASS,numeric,
+thigh_link_2,坐标系1 - 连杆3-RS02-3,iyy,kg*m^2,8.6670046433126731E-06,8.6670046433126748E-06,1.6940658945086007E-21,1.9546151920152898E-14,PASS,numeric,
+thigh_link_2,坐标系1 - 连杆3-RS02-3,iyz,kg*m^2,-2.2841129619219449E-19,-2.2839999292063452E-19,1.1303271559970329E-23,0.004948648227301026,PASS,numeric,
+thigh_link_2,坐标系1 - 连杆3-RS02-3,izz,kg*m^2,6.4758307149209426E-06,6.4758307149209443E-06,1.6940658945086007E-21,2.6159823644020041E-14,PASS,numeric,
+thigh_link_2,坐标系1 - 连杆3-RS02-3,inertial.source,,,,,,PASS,source,"SW effective mass=0.010481247941619204 kg; export mass=0.0104812479416192 kg; measured mass=False; manual origin=False; manual tensor=False; SW inertia override=False; proportional calibration=False. Numeric checks compare the resolved export values, not raw CAD values for edited fields."
+thigh_link_2,坐标系1 - 连杆3-RS02-3,mass.positive,,,,,,PASS,physical,Mass is positive and finite.
+thigh_link_2,坐标系1 - 连杆3-RS02-3,mass.magnitude,,,,,,PASS,magnitude,Mass magnitude is within the expected robotics export range.
+thigh_link_2,坐标系1 - 连杆3-RS02-3,origin.finite,,,,,,PASS,physical,COM origin is finite: 7.771561E-16/-5.342948E-16/3.323384E-2
+thigh_link_2,坐标系1 - 连杆3-RS02-3,origin.magnitude,,,,,,PASS,magnitude,COM origin magnitude is within the expected range.
+thigh_link_2,坐标系1 - 连杆3-RS02-3,origin.rpy_finite,,,,,,PASS,physical,Inertial orientation must contain three finite angles.
+thigh_link_2,坐标系1 - 连杆3-RS02-3,inertia.positive_definite,,,,,,PASS,physical,Principal moments are positive: 8.045043E-7/7.987975E-6/8.667005E-6
+thigh_link_2,坐标系1 - 连杆3-RS02-3,principal_moments.triangle_inequality,,,,,,PASS,physical,"Principal moments satisfy Ix + Iy >= Iz, Ix + Iz >= Iy, Iy + Iz >= Ix."
+thigh_link_2,坐标系1 - 连杆3-RS02-3,principal_moments.magnitude,,,,,,PASS,magnitude,Principal moment magnitudes are within the expected range.
+thigh_link_2,坐标系1 - 连杆3-RS02-3,ellipsoid.display,,,,,,PASS,display,Inertia ellipsoid can be displayed.
+thigh_link_2,坐标系1 - 连杆3-RS02-3,origin.within_selected_geometry_bounds,,,,,,PASS,geometry,"COM=(7.77156117E-16,-5.34294831E-16,0.0332338425); bounds=[-0.0175,0.0175]x[-0.005,0.005]x[-0.0174510665,0.0824522033] m."
+calf_link_2,坐标系1 - 连杆2-2,mass,kg,0.024458664976418888,0.024458664976418888,0,0,PASS,numeric,
+calf_link_2,坐标系1 - 连杆2-2,origin.x,m,-7.2115339672107481E-09,-7.2115339810885359E-09,-1.3877787807814457E-17,1.9243877753212691E-07,PASS,numeric,
+calf_link_2,坐标系1 - 连杆2-2,origin.y,m,-3.2129789948598386E-05,-3.2129789948931453E-05,-3.3306690738754696E-16,1.0366295824541377E-09,PASS,numeric,
+calf_link_2,坐标系1 - 连杆2-2,origin.z,m,0.10571737859914554,0.10571737859914532,-2.2204460492503131E-16,2.1003604881934328E-13,PASS,numeric,
+calf_link_2,坐标系1 - 连杆2-2,ixx,kg*m^2,6.3224463091515875E-05,6.3224463091515875E-05,0,0,PASS,numeric,
+calf_link_2,坐标系1 - 连杆2-2,ixy,kg*m^2,-1.9989235607449465E-13,-1.9989235615103309E-13,-7.6538440468163449E-23,3.8289828571353461E-08,PASS,numeric,
+calf_link_2,坐标系1 - 连杆2-2,ixz,kg*m^2,1.5715934466900485E-11,1.5715934466973645E-11,7.3160247771193956E-23,4.655163708227317E-10,PASS,numeric,
+calf_link_2,坐标系1 - 连杆2-2,iyy,kg*m^2,1.7611149494161107E-06,1.7611149494161023E-06,-8.4703294725430034E-21,4.809640322087607E-13,PASS,numeric,
+calf_link_2,坐标系1 - 连杆2-2,iyz,kg*m^2,-2.7523309040187637E-06,-2.7523309040187586E-06,5.082197683525802E-21,1.8465067830707156E-13,PASS,numeric,
+calf_link_2,坐标系1 - 连杆2-2,izz,kg*m^2,6.1830858983918116E-05,6.1830858983918116E-05,0,0,PASS,numeric,
+calf_link_2,坐标系1 - 连杆2-2,inertial.source,,,,,,PASS,source,"SW effective mass=0.024458664976418888 kg; export mass=0.024458664976418888 kg; measured mass=False; manual origin=False; manual tensor=False; SW inertia override=False; proportional calibration=False. Numeric checks compare the resolved export values, not raw CAD values for edited fields."
+calf_link_2,坐标系1 - 连杆2-2,mass.positive,,,,,,PASS,physical,Mass is positive and finite.
+calf_link_2,坐标系1 - 连杆2-2,mass.magnitude,,,,,,PASS,magnitude,Mass magnitude is within the expected robotics export range.
+calf_link_2,坐标系1 - 连杆2-2,origin.finite,,,,,,PASS,physical,COM origin is finite: -7.211534E-9/-3.212979E-5/1.057174E-1
+calf_link_2,坐标系1 - 连杆2-2,origin.magnitude,,,,,,PASS,magnitude,COM origin magnitude is within the expected range.
+calf_link_2,坐标系1 - 连杆2-2,origin.rpy_finite,,,,,,PASS,physical,Inertial orientation must contain three finite angles.
+calf_link_2,坐标系1 - 连杆2-2,inertia.positive_definite,,,,,,PASS,physical,Principal moments are positive: 1.63527E-6/6.19567E-5/6.322446E-5
+calf_link_2,坐标系1 - 连杆2-2,principal_moments.triangle_inequality,,,,,,PASS,physical,"Principal moments satisfy Ix + Iy >= Iz, Ix + Iz >= Iy, Iy + Iz >= Ix."
+calf_link_2,坐标系1 - 连杆2-2,principal_moments.magnitude,,,,,,PASS,magnitude,Principal moment magnitudes are within the expected range.
+calf_link_2,坐标系1 - 连杆2-2,ellipsoid.display,,,,,,PASS,display,Inertia ellipsoid can be displayed.
+calf_link_2,坐标系1 - 连杆2-2,origin.within_selected_geometry_bounds,,,,,,PASS,geometry,"COM=(-7.21153398E-09,-3.21297899E-05,0.105717379); bounds=[-0.005,0.005]x[-0.0209972731,0.0209972731]x[-0.00992708874,0.161] m."
+thigh_link_3,坐标系1 - 连杆3-RS02-2,mass,kg,0.015878814570679467,0.015878814570679467,0,0,PASS,numeric,
+thigh_link_3,坐标系1 - 连杆3-RS02-2,origin.x,m,-5.9520904872711888E-05,-5.9520904872711888E-05,0,0,PASS,numeric,
+thigh_link_3,坐标系1 - 连杆3-RS02-2,origin.y,m,0.0046565384242701069,0.0046565384242701069,0,0,PASS,numeric,
+thigh_link_3,坐标系1 - 连杆3-RS02-2,origin.z,m,0.018478616570325901,0.018478616570325901,0,0,PASS,numeric,
+thigh_link_3,坐标系1 - 连杆3-RS02-2,ixx,kg*m^2,4.1207766504078534E-06,4.1207766504078517E-06,-1.6940658945086007E-21,4.1110354630380921E-14,PASS,numeric,
+thigh_link_3,坐标系1 - 连杆3-RS02-2,ixy,kg*m^2,-6.2316217114848033E-09,-6.2316217114848033E-09,0,0,PASS,numeric,
+thigh_link_3,坐标系1 - 连杆3-RS02-2,ixz,kg*m^2,3.3830828127084272E-06,3.3830828127084263E-06,-8.4703294725430034E-22,2.5037310469387626E-14,PASS,numeric,
+thigh_link_3,坐标系1 - 连杆3-RS02-2,iyy,kg*m^2,1.0353114603259009E-05,1.0353114603259009E-05,0,0,PASS,numeric,
+thigh_link_3,坐标系1 - 连杆3-RS02-2,iyz,kg*m^2,-1.02581062862156E-06,-1.0258106286215596E-06,4.2351647362715017E-22,4.1286029000913484E-14,PASS,numeric,
+thigh_link_3,坐标系1 - 连杆3-RS02-2,izz,kg*m^2,7.536961168470668E-06,7.5369611684706663E-06,-1.6940658945086007E-21,2.2476776205181711E-14,PASS,numeric,
+thigh_link_3,坐标系1 - 连杆3-RS02-2,inertial.source,,,,,,PASS,source,"SW effective mass=0.015878814570679467 kg; export mass=0.015878814570679467 kg; measured mass=False; manual origin=False; manual tensor=False; SW inertia override=False; proportional calibration=False. Numeric checks compare the resolved export values, not raw CAD values for edited fields."
+thigh_link_3,坐标系1 - 连杆3-RS02-2,mass.positive,,,,,,PASS,physical,Mass is positive and finite.
+thigh_link_3,坐标系1 - 连杆3-RS02-2,mass.magnitude,,,,,,PASS,magnitude,Mass magnitude is within the expected robotics export range.
+thigh_link_3,坐标系1 - 连杆3-RS02-2,origin.finite,,,,,,PASS,physical,COM origin is finite: -5.95209E-5/4.656538E-3/1.847862E-2
+thigh_link_3,坐标系1 - 连杆3-RS02-2,origin.magnitude,,,,,,PASS,magnitude,COM origin magnitude is within the expected range.
+thigh_link_3,坐标系1 - 连杆3-RS02-2,origin.rpy_finite,,,,,,PASS,physical,Inertial orientation must contain three finite angles.
+thigh_link_3,坐标系1 - 连杆3-RS02-2,inertia.positive_definite,,,,,,PASS,physical,Principal moments are positive: 2.004683E-6/9.04743E-6/1.095874E-5
+thigh_link_3,坐标系1 - 连杆3-RS02-2,principal_moments.triangle_inequality,,,,,,PASS,physical,"Principal moments satisfy Ix + Iy >= Iz, Ix + Iz >= Iy, Iy + Iz >= Ix."
+thigh_link_3,坐标系1 - 连杆3-RS02-2,principal_moments.magnitude,,,,,,PASS,magnitude,Principal moment magnitudes are within the expected range.
+thigh_link_3,坐标系1 - 连杆3-RS02-2,ellipsoid.display,,,,,,PASS,display,Inertia ellipsoid can be displayed.
+thigh_link_3,坐标系1 - 连杆3-RS02-2,origin.within_selected_geometry_bounds,,,,,,PASS,geometry,"COM=(-5.95209049E-05,0.00465653842,0.0184786166); bounds=[-0.0175,0.0175]x[-0.004,0.0185]x[-0.0174997535,0.0824522033] m."
+calf_link_3,坐标系1 - 连杆1-1,mass,kg,0.016045735848070283,0.016045735848070283,0,0,PASS,numeric,
+calf_link_3,坐标系1 - 连杆1-1,origin.x,m,0.00019450489392502934,0.00019450489392502934,0,0,PASS,numeric,
+calf_link_3,坐标系1 - 连杆1-1,origin.y,m,-0.086826628524619642,-0.086826628524619753,-1.1102230246251565E-16,1.2786665145132905E-13,PASS,numeric,
+calf_link_3,坐标系1 - 连杆1-1,origin.z,m,5.3478413979068939E-05,5.3478413979179962E-05,1.1102230246251565E-16,2.0760208503185785E-10,PASS,numeric,
+calf_link_3,坐标系1 - 连杆1-1,ixx,kg*m^2,4.7498462530185842E-05,4.7498462530185828E-05,-1.3552527156068805E-20,2.8532559653811975E-14,PASS,numeric,
+calf_link_3,坐标系1 - 连杆1-1,ixy,kg*m^2,-1.649994687915E-07,-1.6499946879150013E-07,-1.3234889800848443E-22,8.0211711575705647E-14,PASS,numeric,
+calf_link_3,坐标系1 - 连杆1-1,ixz,kg*m^2,4.8036186056702858E-10,4.8036186056713446E-10,1.0587911840678754E-22,2.2041533081291206E-11,PASS,numeric,
+calf_link_3,坐标系1 - 连杆1-1,iyy,kg*m^2,4.5810360420190129E-05,4.5810360420190102E-05,-2.7105054312137611E-20,5.9167956906515676E-14,PASS,numeric,
+calf_link_3,坐标系1 - 连杆1-1,iyz,kg*m^2,5.1346191321552581E-06,5.1346191321552521E-06,-5.9292306307801024E-21,1.1547556845353213E-13,PASS,numeric,
+calf_link_3,坐标系1 - 连杆1-1,izz,kg*m^2,1.8980353350101706E-06,1.8980353350101672E-06,-3.3881317890172014E-21,1.78507308400507E-13,PASS,numeric,
+calf_link_3,坐标系1 - 连杆1-1,inertial.source,,,,,,PASS,source,"SW effective mass=0.016045735848070283 kg; export mass=0.016045735848070283 kg; measured mass=False; manual origin=False; manual tensor=False; SW inertia override=False; proportional calibration=False. Numeric checks compare the resolved export values, not raw CAD values for edited fields."
+calf_link_3,坐标系1 - 连杆1-1,mass.positive,,,,,,PASS,physical,Mass is positive and finite.
+calf_link_3,坐标系1 - 连杆1-1,mass.magnitude,,,,,,PASS,magnitude,Mass magnitude is within the expected robotics export range.
+calf_link_3,坐标系1 - 连杆1-1,origin.finite,,,,,,PASS,physical,COM origin is finite: 1.945049E-4/-8.682663E-2/5.347841E-5
+calf_link_3,坐标系1 - 连杆1-1,origin.magnitude,,,,,,PASS,magnitude,COM origin magnitude is within the expected range.
+calf_link_3,坐标系1 - 连杆1-1,origin.rpy_finite,,,,,,PASS,physical,Inertial orientation must contain three finite angles.
+calf_link_3,坐标系1 - 连杆1-1,inertia.positive_definite,,,,,,PASS,physical,Principal moments are positive: 1.305634E-6/4.637878E-5/4.752245E-5
+calf_link_3,坐标系1 - 连杆1-1,principal_moments.triangle_inequality,,,,,,PASS,physical,"Principal moments satisfy Ix + Iy >= Iz, Ix + Iz >= Iy, Iy + Iz >= Ix."
+calf_link_3,坐标系1 - 连杆1-1,principal_moments.magnitude,,,,,,PASS,magnitude,Principal moment magnitudes are within the expected range.
+calf_link_3,坐标系1 - 连杆1-1,ellipsoid.display,,,,,,PASS,display,Inertia ellipsoid can be displayed.
+calf_link_3,坐标系1 - 连杆1-1,origin.within_selected_geometry_bounds,,,,,,PASS,geometry,"COM=(0.000194504894,-0.0868266285,5.3478414E-05); bounds=[-0.005,0.0065]x[-0.1615,0.00992708874]x[-0.0215,0.0215] m."
+wheel_link_2,坐标系1 - N5065电机_改-1,mass,kg,0.47701792602850096,0.47701792602850096,0,0,PASS,numeric,
+wheel_link_2,坐标系1 - N5065电机_改-1,origin.x,m,-3.3771270207982873E-05,-3.3771270207982873E-05,0,0,PASS,numeric,
+wheel_link_2,坐标系1 - N5065电机_改-1,origin.y,m,0.021853763591059838,0.021853763591059838,0,0,PASS,numeric,
+wheel_link_2,坐标系1 - N5065电机_改-1,origin.z,m,4.3273044663116877E-06,4.3273044663116877E-06,0,0,PASS,numeric,
+wheel_link_2,坐标系1 - N5065电机_改-1,ixx,kg*m^2,0.00023038540943261818,0.0002303854094326182,2.7105054312137611E-20,1.1765091538952316E-14,PASS,numeric,
+wheel_link_2,坐标系1 - N5065电机_改-1,ixy,kg*m^2,-1.3123161795907048E-07,-1.3123161795907072E-07,-2.3822801641527197E-22,1.8153248441208149E-13,PASS,numeric,
+wheel_link_2,坐标系1 - N5065电机_改-1,ixz,kg*m^2,-1.0039622513152398E-07,-1.0039622513151721E-07,6.7762635780344027E-21,6.7495202824181536E-12,PASS,numeric,
+wheel_link_2,坐标系1 - N5065电机_改-1,iyy,kg*m^2,0.00014915877932965686,0.00014915877932965689,2.7105054312137611E-20,1.8171946990952869E-14,PASS,numeric,
+wheel_link_2,坐标系1 - N5065电机_改-1,iyz,kg*m^2,1.6816688693544364E-08,1.6816688693544358E-08,-6.6174449004242214E-24,3.9350463227428027E-14,PASS,numeric,
+wheel_link_2,坐标系1 - N5065电机_改-1,izz,kg*m^2,0.00023124463818585035,0.00023124463818585038,2.7105054312137611E-20,1.1721376341860687E-14,PASS,numeric,
+wheel_link_2,坐标系1 - N5065电机_改-1,inertial.source,,,,,,PASS,source,"SW effective mass=0.47701792602850096 kg; export mass=0.47701792602850096 kg; measured mass=False; manual origin=False; manual tensor=False; SW inertia override=False; proportional calibration=False. Numeric checks compare the resolved export values, not raw CAD values for edited fields."
+wheel_link_2,坐标系1 - N5065电机_改-1,mass.positive,,,,,,PASS,physical,Mass is positive and finite.
+wheel_link_2,坐标系1 - N5065电机_改-1,mass.magnitude,,,,,,PASS,magnitude,Mass magnitude is within the expected robotics export range.
+wheel_link_2,坐标系1 - N5065电机_改-1,origin.finite,,,,,,PASS,physical,COM origin is finite: -3.377127E-5/2.185376E-2/4.327304E-6
+wheel_link_2,坐标系1 - N5065电机_改-1,origin.magnitude,,,,,,PASS,magnitude,COM origin magnitude is within the expected range.
+wheel_link_2,坐标系1 - N5065电机_改-1,origin.rpy_finite,,,,,,PASS,physical,Inertial orientation must contain three finite angles.
+wheel_link_2,坐标系1 - N5065电机_改-1,inertia.positive_definite,,,,,,PASS,physical,Principal moments are positive: 1.491586E-4/2.30374E-4/2.312562E-4
+wheel_link_2,坐标系1 - N5065电机_改-1,principal_moments.triangle_inequality,,,,,,PASS,physical,"Principal moments satisfy Ix + Iy >= Iz, Ix + Iz >= Iy, Iy + Iz >= Ix."
+wheel_link_2,坐标系1 - N5065电机_改-1,principal_moments.magnitude,,,,,,PASS,magnitude,Principal moment magnitudes are within the expected range.
+wheel_link_2,坐标系1 - N5065电机_改-1,ellipsoid.display,,,,,,PASS,display,Inertia ellipsoid can be displayed.
+wheel_link_2,坐标系1 - N5065电机_改-1,origin.within_selected_geometry_bounds,,,,,,PASS,geometry,"COM=(-3.37712702E-05,0.0218537636,4.32730447E-06); bounds=[-0.0287172192,0.0282820733]x[-0.0369,0.056]x[-0.0284717671,0.0285275255] m."
+thigh_link_4,坐标系1 - 连杆3-RS02-4,mass,kg,0.010481247941619202,0.010481247941619202,0,0,PASS,numeric,
+thigh_link_4,坐标系1 - 连杆3-RS02-4,origin.x,m,0,0,0,0,PASS,numeric,
+thigh_link_4,坐标系1 - 连杆3-RS02-4,origin.y,m,-1.3877787807814457E-17,-1.3877787807814457E-17,0,0,PASS,numeric,
+thigh_link_4,坐标系1 - 连杆3-RS02-4,origin.z,m,0.033233842498819444,0.033233842498819444,0,0,PASS,numeric,
+thigh_link_4,坐标系1 - 连杆3-RS02-4,ixx,kg*m^2,1.0277748175389289E-06,1.0277748175389293E-06,4.2351647362715017E-22,4.1207126930905631E-14,PASS,numeric,
+thigh_link_4,坐标系1 - 连杆3-RS02-4,ixy,kg*m^2,-1.1440195626293445E-22,-1.1523014856592439E-22,-8.2819230298994057E-25,0.72393194141407335,PASS,numeric,
+thigh_link_4,坐标系1 - 连杆3-RS02-4,ixz,kg*m^2,-1.2465984433530362E-06,-1.246598443353037E-06,-8.4703294725430034E-22,6.7947537699148322E-14,PASS,numeric,
+thigh_link_4,坐标系1 - 连杆3-RS02-4,iyy,kg*m^2,8.6670046433129882E-06,8.6670046433129899E-06,1.6940658945086007E-21,1.9546151920152185E-14,PASS,numeric,
+thigh_link_4,坐标系1 - 连杆3-RS02-4,iyz,kg*m^2,2.7740535110717406E-22,2.8672711336168205E-22,9.3217622545079829E-24,3.3603397401323272,PASS,numeric,
+thigh_link_4,坐标系1 - 连杆3-RS02-4,izz,kg*m^2,7.7647045805966463E-06,7.7647045805966479E-06,1.6940658945086007E-21,2.1817518965781789E-14,PASS,numeric,
+thigh_link_4,坐标系1 - 连杆3-RS02-4,inertial.source,,,,,,PASS,source,"SW effective mass=0.010481247941619202 kg; export mass=0.010481247941619202 kg; measured mass=False; manual origin=False; manual tensor=False; SW inertia override=False; proportional calibration=False. Numeric checks compare the resolved export values, not raw CAD values for edited fields."
+thigh_link_4,坐标系1 - 连杆3-RS02-4,mass.positive,,,,,,PASS,physical,Mass is positive and finite.
+thigh_link_4,坐标系1 - 连杆3-RS02-4,mass.magnitude,,,,,,PASS,magnitude,Mass magnitude is within the expected robotics export range.
+thigh_link_4,坐标系1 - 连杆3-RS02-4,origin.finite,,,,,,PASS,physical,COM origin is finite: 0E+0/-1.387779E-17/3.323384E-2
+thigh_link_4,坐标系1 - 连杆3-RS02-4,origin.magnitude,,,,,,PASS,magnitude,COM origin magnitude is within the expected range.
+thigh_link_4,坐标系1 - 连杆3-RS02-4,origin.rpy_finite,,,,,,PASS,physical,Inertial orientation must contain three finite angles.
+thigh_link_4,坐标系1 - 连杆3-RS02-4,inertia.positive_definite,,,,,,PASS,physical,Principal moments are positive: 8.045043E-7/7.987975E-6/8.667005E-6
+thigh_link_4,坐标系1 - 连杆3-RS02-4,principal_moments.triangle_inequality,,,,,,PASS,physical,"Principal moments satisfy Ix + Iy >= Iz, Ix + Iz >= Iy, Iy + Iz >= Ix."
+thigh_link_4,坐标系1 - 连杆3-RS02-4,principal_moments.magnitude,,,,,,PASS,magnitude,Principal moment magnitudes are within the expected range.
+thigh_link_4,坐标系1 - 连杆3-RS02-4,ellipsoid.display,,,,,,PASS,display,Inertia ellipsoid can be displayed.
+thigh_link_4,坐标系1 - 连杆3-RS02-4,origin.within_selected_geometry_bounds,,,,,,PASS,geometry,"COM=(0,-1.38777878E-17,0.0332338425); bounds=[-0.0175,0.0175]x[-0.005,0.005]x[-0.0174510665,0.0824522033] m."
+calf_link_4,坐标系1 - 连杆2-1,mass,kg,0.024458664976418888,0.024458664976418888,0,0,PASS,numeric,
+calf_link_4,坐标系1 - 连杆2-1,origin.x,m,-7.2115334259770236E-09,-7.2115334259770236E-09,0,0,PASS,numeric,
+calf_link_4,坐标系1 - 连杆2-1,origin.y,m,-3.2129789944490561E-05,-3.2129789944601583E-05,-1.1102230246251565E-16,3.4554319419555728E-10,PASS,numeric,
+calf_link_4,坐标系1 - 连杆2-1,origin.z,m,0.1057173785991502,0.10571737859915031,1.1102230246251565E-16,1.0501802440966702E-13,PASS,numeric,
+calf_link_4,坐标系1 - 连杆2-1,ixx,kg*m^2,6.3224463091520741E-05,6.3224463091520808E-05,6.7762635780344027E-20,1.0717787461833254E-13,PASS,numeric,
+calf_link_4,坐标系1 - 连杆2-1,ixy,kg*m^2,-1.9989253785497329E-13,-1.998925429993727E-13,-5.1443994037678023E-21,2.5735825153714265E-06,PASS,numeric,
+calf_link_4,坐标系1 - 连杆2-1,ixz,kg*m^2,1.571593310296752E-11,1.5715933118016708E-11,1.5049187689861333E-20,9.5757519399339458E-08,PASS,numeric,
+calf_link_4,坐标系1 - 连杆2-1,iyy,kg*m^2,2.3770255349966918E-06,2.3770255349966884E-06,-3.3881317890172014E-21,1.4253661726111482E-13,PASS,numeric,
+calf_link_4,坐标系1 - 连杆2-1,iyz,kg*m^2,-6.6478245148132659E-06,-6.647824514813232E-06,3.3881317890172014E-20,5.0966023267724189E-13,PASS,numeric,
+calf_link_4,坐标系1 - 连杆2-1,izz,kg*m^2,6.121494839834254E-05,6.1214948398342607E-05,6.7762635780344027E-20,1.1069622298689837E-13,PASS,numeric,
+calf_link_4,坐标系1 - 连杆2-1,inertial.source,,,,,,PASS,source,"SW effective mass=0.024458664976418888 kg; export mass=0.024458664976418888 kg; measured mass=False; manual origin=False; manual tensor=False; SW inertia override=False; proportional calibration=False. Numeric checks compare the resolved export values, not raw CAD values for edited fields."
+calf_link_4,坐标系1 - 连杆2-1,mass.positive,,,,,,PASS,physical,Mass is positive and finite.
+calf_link_4,坐标系1 - 连杆2-1,mass.magnitude,,,,,,PASS,magnitude,Mass magnitude is within the expected robotics export range.
+calf_link_4,坐标系1 - 连杆2-1,origin.finite,,,,,,PASS,physical,COM origin is finite: -7.211533E-9/-3.212979E-5/1.057174E-1
+calf_link_4,坐标系1 - 连杆2-1,origin.magnitude,,,,,,PASS,magnitude,COM origin magnitude is within the expected range.
+calf_link_4,坐标系1 - 连杆2-1,origin.rpy_finite,,,,,,PASS,physical,Inertial orientation must contain three finite angles.
+calf_link_4,坐标系1 - 连杆2-1,inertia.positive_definite,,,,,,PASS,physical,Principal moments are positive: 1.63527E-6/6.19567E-5/6.322446E-5
+calf_link_4,坐标系1 - 连杆2-1,principal_moments.triangle_inequality,,,,,,PASS,physical,"Principal moments satisfy Ix + Iy >= Iz, Ix + Iz >= Iy, Iy + Iz >= Ix."
+calf_link_4,坐标系1 - 连杆2-1,principal_moments.magnitude,,,,,,PASS,magnitude,Principal moment magnitudes are within the expected range.
+calf_link_4,坐标系1 - 连杆2-1,ellipsoid.display,,,,,,PASS,display,Inertia ellipsoid can be displayed.
+calf_link_4,坐标系1 - 连杆2-1,origin.within_selected_geometry_bounds,,,,,,PASS,geometry,"COM=(-7.21153343E-09,-3.21297899E-05,0.105717379); bounds=[-0.005,0.005]x[-0.0209972731,0.0209972731]x[-0.00992708874,0.161] m."

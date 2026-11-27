@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "robot": {
+    "source": "robot_",
+    "mjcf": "robot"
+  },
+  "links": {
+    "base_link": "base_link",
+    "thigh_link_1": "thigh_link_1",
+    "calf_link_1": "calf_link_1",
+    "wheel_link_1": "wheel_link_1",
+    "thigh_link_2": "thigh_link_2",
+    "calf_link_2": "calf_link_2",
+    "thigh_link_3": "thigh_link_3",
+    "calf_link_3": "calf_link_3",
+    "wheel_link_2": "wheel_link_2",
+    "thigh_link_4": "thigh_link_4",
+    "calf_link_4": "calf_link_4"
+  },
+  "joints": {
+    "thigh_joint_1": [
+      "thigh_joint_1"
+    ],
+    "calf_joint_1": [
+      "calf_joint_1"
+    ],
+    "wheel_joint_1": [
+      "wheel_joint_1"
+    ],
+    "thigh_joint_2": [
+      "thigh_joint_2"
+    ],
+    "calf_joint_2": [
+      "calf_joint_2"
+    ],
+    "thigh_joint_3": [
+      "thigh_joint_3"
+    ],
+    "calf_joint_3": [
+      "calf_joint_3"
+    ],
+    "wheel_joint_2": [
+      "wheel_joint_2"
+    ],
+    "thigh_joint_4": [
+      "thigh_joint_4"
+    ],
+    "calf_joint_4": [
+      "calf_joint_4"
+    ]
+  },
+  "visuals": {
+    "base_link/visual/visual_0": "base_link_visual_0",
+    "thigh_link_1/visual/visual_0": "thigh_link_1_visual_0",
+    "calf_link_1/visual/visual_0": "calf_link_1_visual_0",
+    "wheel_link_1/visual/visual_0": "wheel_link_1_visual_0",
+    "thigh_link_2/visual/visual_0": "thigh_link_2_visual_0",
+    "calf_link_2/visual/visual_0": "calf_link_2_visual_0",
+    "thigh_link_3/visual/visual_0": "thigh_link_3_visual_0",
+    "calf_link_3/visual/visual_0": "calf_link_3_visual_0",
+    "wheel_link_2/visual/visual_0": "wheel_link_2_visual_0",
+    "thigh_link_4/visual/visual_0": "thigh_link_4_visual_0",
+    "calf_link_4/visual/visual_0": "calf_link_4_visual_0"
+  },
+  "collisions": {
+    "base_link/collision/collision_0": "base_link_collision_0",
+    "thigh_link_1/collision/collision_0": "thigh_link_1_collision_0",
+    "calf_link_1/collision/collision_0": "calf_link_1_collision_0",
+    "wheel_link_1/collision/collision_0": "wheel_link_1_collision_0",
+    "thigh_link_2/collision/collision_0": "thigh_link_2_collision_0",
+    "calf_link_2/collision/collision_0": "calf_link_2_collision_0",
+    "thigh_link_3/collision/collision_0": "thigh_link_3_collision_0",
+    "calf_link_3/collision/collision_0": "calf_link_3_collision_0",
+    "wheel_link_2/collision/collision_0": "wheel_link_2_collision_0",
+    "thigh_link_4/collision/collision_0": "thigh_link_4_collision_0",
+    "calf_link_4/collision/collision_0": "calf_link_4_collision_0"
+  }
+}

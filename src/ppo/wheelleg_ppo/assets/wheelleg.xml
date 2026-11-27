@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wheel-leg robot for mjlab: same MJCF as urdf/MuJoCo/robot/robot.xml
+     (free base, diamond 4-bar legs, passive knee joints closed by equality
+     constraints) plus the six torque actuators the RL action term drives. -->
+<mujoco model="wheelleg">
+  <include file="../../../../urdf/MuJoCo/robot/robot.xml" />
+  <actuator>
+    <motor name="hip_1" joint="thigh_joint_1" ctrllimited="true" ctrlrange="-2.0 2.0" />
+    <motor name="hip_2" joint="thigh_joint_2" ctrllimited="true" ctrlrange="-2.0 2.0" />
+    <motor name="hip_3" joint="thigh_joint_3" ctrllimited="true" ctrlrange="-2.0 2.0" />
+    <motor name="hip_4" joint="thigh_joint_4" ctrllimited="true" ctrlrange="-2.0 2.0" />
+    <motor name="wheel_1" joint="wheel_joint_1" ctrllimited="true" ctrlrange="-0.8 0.8" />
+    <motor name="wheel_2" joint="wheel_joint_2" ctrllimited="true" ctrlrange="-0.8 0.8" />
+  </actuator>
+</mujoco>

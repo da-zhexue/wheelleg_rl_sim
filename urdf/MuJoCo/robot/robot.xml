@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="robot">
+  <compiler angle="radian" autolimits="false" inertiafromgeom="false" />
+  <asset>
+    <mesh name="base_link_visual_0_mesh" file="assets/visual/base_link.STL" scale="1 1 1" />
+    <mesh name="base_link_collision_0_mesh" file="assets/collision/base_link.STL" scale="1 1 1" />
+    <mesh name="thigh_link_1_visual_0_mesh" file="assets/visual/thigh_link_1.STL" scale="1 1 1" />
+    <mesh name="thigh_link_1_collision_0_mesh" file="assets/collision/thigh_link_1.STL" scale="1 1 1" />
+    <mesh name="calf_link_1_visual_0_mesh" file="assets/visual/calf_link_1.STL" scale="1 1 1" />
+    <mesh name="calf_link_1_collision_0_mesh" file="assets/collision/calf_link_1.STL" scale="1 1 1" />
+    <mesh name="wheel_link_1_visual_0_mesh" file="assets/visual/wheel_link_1_hub_f3173333bb855977.STL" scale="1 1 1" />
+    <mesh name="wheel_link_1_collision_0_mesh" file="assets/visual/wheel_link_1_hub_collision_f3173333bb855977.STL" scale="1 1 1" />
+    <mesh name="thigh_link_2_visual_0_mesh" file="assets/visual/thigh_link_2.STL" scale="1 1 1" />
+    <mesh name="thigh_link_2_collision_0_mesh" file="assets/collision/thigh_link_2.STL" scale="1 1 1" />
+    <mesh name="calf_link_2_visual_0_mesh" file="assets/visual/calf_link_2.STL" scale="1 1 1" />
+    <mesh name="calf_link_2_collision_0_mesh" file="assets/collision/calf_link_2.STL" scale="1 1 1" />
+    <mesh name="thigh_link_3_visual_0_mesh" file="assets/visual/thigh_link_3.STL" scale="1 1 1" />
+    <mesh name="thigh_link_3_collision_0_mesh" file="assets/collision/thigh_link_3.STL" scale="1 1 1" />
+    <mesh name="calf_link_3_visual_0_mesh" file="assets/visual/calf_link_3.STL" scale="1 1 1" />
+    <mesh name="calf_link_3_collision_0_mesh" file="assets/collision/calf_link_3.STL" scale="1 1 1" />
+    <mesh name="wheel_link_2_visual_0_mesh" file="assets/visual/wheel_link_2_hub_804f2fa5a40cc285.STL" scale="1 1 1" />
+    <mesh name="wheel_link_2_collision_0_mesh" file="assets/visual/wheel_link_2_hub_collision_804f2fa5a40cc285.STL" scale="1 1 1" />
+    <mesh name="thigh_link_4_visual_0_mesh" file="assets/visual/thigh_link_4.STL" scale="1 1 1" />
+    <mesh name="thigh_link_4_collision_0_mesh" file="assets/collision/thigh_link_4.STL" scale="1 1 1" />
+    <mesh name="calf_link_4_visual_0_mesh" file="assets/visual/calf_link_4.STL" scale="1 1 1" />
+    <mesh name="calf_link_4_collision_0_mesh" file="assets/collision/calf_link_4.STL" scale="1 1 1" />
+    <mesh name="wheel_motor_fixed_1_mesh" file="assets/visual/wheel_link_1_motor_fixed_809340e2dcdd8652.STL" />
+    <mesh name="wheel_motor_fixed_2_mesh" file="assets/visual/wheel_link_2_motor_fixed_15bc6e3442494c58.STL" />
+  </asset>
+  <worldbody>
+    <body name="base_link" pos="0 0 0.051361045463354585" quat="0.70710678118654757 0.70710678118654757 0 0">
+      <freejoint name="base_free_joint" />
+      <inertial pos="-1.610794830853024E-13 0.034415306053848099 6.6485743599464797E-06" mass="2.1880581712457889" fullinertia="0.0050859954177641248 0.013119828195823866 0.00987098822846731 -2.0958641845565288E-06 9.4810751740336506E-07 1.2706565897432481E-07" />
+      <geom name="base_link_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="base_link_visual_0_mesh" rgba="0.79608000000000001 0.82352999999999998 0.93725000000000003 1" />
+      <geom name="base_link_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="base_link_collision_0_mesh" />
+      <body name="thigh_link_1" pos="0.10589999999999999 0.036499999999999998 0.0395" quat="0.68269185940212518 -0.18420162259884296 0.18420094598974546 0.68269436707395281">
+        <inertial pos="-0.00015214613491276729 0.0046565384242701346 0.018473466798722749" mass="0.015878814570679467" fullinertia="3.8803525840370586E-06 1.0355824943531307E-05 7.7800955751137633E-06 -1.5929145560987449E-08 3.2490748896817266E-06 -1.0263497909310322E-06" />
+        <joint name="thigh_joint_1" type="hinge" pos="0 0 0" axis="3.1746760445483524e-06 0.99999999999325351 1.8476654848886831e-06" limited="false" damping="0.05" armature="0.0001" />
+        <geom name="thigh_link_1_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="thigh_link_1_visual_0_mesh" rgba="0.79607843137254897 0.82352941176470584 0.93725490196078431 1" />
+        <geom name="thigh_link_1_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="thigh_link_1_collision_0_mesh" />
+        <body name="calf_link_1" pos="0 -0.010000000000000009 0.072499999999597775" quat="0.44093042923127029 0.55279323130617997 0.55279323130617986 0.44093042923127018">
+          <inertial pos="0.00019450489392476566 -0.086826628524579008 5.3478414026031373E-05" mass="0.016045735848070283" fullinertia="4.7498462530298985E-05 4.6194655133133668E-05 1.5137406221797215E-06 -1.6499946879201327E-07 4.8036186040566612E-10 3.0563633369887382E-06" />
+          <joint name="calf_joint_1" type="hinge" pos="0 0 0" axis="-0.99999999999325351 -2.5072232560780206e-06 -2.6844491565828968e-06" limited="false" damping="0.05" armature="0.0001" />
+          <geom name="calf_link_1_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="calf_link_1_visual_0_mesh" rgba="0.79607843137254897 0.82352941176470584 0.93725490196078431 1" />
+          <geom name="calf_link_1_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="calf_link_1_collision_0_mesh" />
+          <site name="loop_1_center_calf_link_1" pos="-0.013399999999999994 -0.13999999999999982 0" size="0.0015" rgba="0 0 0 0" />
+          <site name="loop_1_axis_calf_link_1" pos="-0.038399999999831319 -0.14000006268058121 -6.7111228910443731e-08" size="0.0015" rgba="0 0 0 0" />
+          <body name="wheel_motor_fixed_1" pos="-0.013400000000000009 -0.1399999999999999 0" quat="4.3296372853596777E-17 -0.70710678118654757 0.70710678118654746 -4.3296372853596771E-17">
+            <inertial mass="0.45677565193213643" pos="5.0819077755336801e-08 0.021331545519520559 2.4027281890404528e-07" fullinertia="0.00021494650352114376 0.00013584911146145872 0.0002158188109867445 -2.2253474824783293e-07 -6.2108666050038759e-08 -1.4339596200752424e-07" />
+            <geom name="wheel_motor_fixed_1_visual" type="mesh" mesh="wheel_motor_fixed_1_mesh" group="2" contype="0" conaffinity="0" rgba="0.28 0.28 0.28 1" />
+          </body>
+          <body name="wheel_link_1" pos="-0.013400000000000009 -0.1399999999999999 0" quat="4.3296372853596777E-17 -0.70710678118654757 0.70710678118654746 -4.3296372853596771E-17">
+            <inertial mass="0.020242274096364535" pos="-0.00067646640676166908 0.033809216960775733 -0.00043866112329679456" fullinertia="1.2047944548766764e-05 1.3297062718289678e-05 1.2046010562035114e-05 -5.2346089556765155e-08 6.3881555302429174e-09 -3.4131457184216616e-08" />
+            <joint name="wheel_joint_1" type="hinge" pos="0 0 0" axis="-2.5072232561207386e-06 -0.99999999999325362 -2.6844491565203299e-06" limited="false" damping="0.05" armature="0.0001" />
+            <geom name="wheel_link_1_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="wheel_link_1_visual_0_mesh" rgba="0.20000000000000001 0.20000000000000001 0.20000000000000001 1" />
+            <geom name="wheel_link_1_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="wheel_link_1_collision_0_mesh" />
+          </body>
+        </body>
+      </body>
+      <body name="thigh_link_2" pos="0.091400000000003992 0.036429860710435108 -0.039440289764909764" quat="-0.19101632640576743 0.6808177164604674 -0.68081771646046729 -0.19101632640576757">
+        <inertial pos="7.7715611723760958E-16 -5.3429483060085659E-16 0.033233842498819" mass="0.0104812479416192" fullinertia="2.3166486832142477E-06 8.6670046433126748E-06 6.4758307149209443E-06 2.2660883937900628E-20 -2.9284577073682239E-06 -2.2839999292063452E-19" />
+        <joint name="thigh_joint_2" type="hinge" pos="0 0 0" axis="0 1 0" limited="false" damping="0.05" armature="0.0001" />
+        <geom name="thigh_link_2_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="thigh_link_2_visual_0_mesh" rgba="0.79607843137254897 0.82352941176470584 0.93725490196078431 1" />
+        <geom name="thigh_link_2_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="thigh_link_2_collision_0_mesh" />
+        <body name="calf_link_2" pos="0 -0.009999999999999995 0.07250000000000012" quat="0.076131354667577311 -0.70299645577803571 0.7029964557780356 -0.076131354667577297">
+          <inertial pos="-7.2115339810885359E-09 -3.2129789948931453E-05 0.10571737859914532" mass="0.024458664976418888" fullinertia="6.3224463091515875E-05 1.7611149494161023E-06 6.1830858983918116E-05 -1.9989235615103309E-13 1.5715934466973645E-11 -2.7523309040187586E-06" />
+          <joint name="calf_joint_2" type="hinge" pos="0 0 0" axis="1.0000000000000002 0 0" limited="false" damping="0.05" armature="0.0001" />
+          <geom name="calf_link_2_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="calf_link_2_visual_0_mesh" rgba="0.79607843137254897 0.82352941176470584 0.93725490196078431 1" />
+          <geom name="calf_link_2_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="calf_link_2_collision_0_mesh" />
+          <site name="loop_1_center_calf_link_2" pos="0.027900217055346337 9.5518042134745593e-08 0.14000013303555528" size="0.0015" rgba="0 0 0 0" />
+          <site name="loop_1_axis_calf_link_2" pos="0.052900217055346338 9.5518042134745593e-08 0.14000013303555528" size="0.0015" rgba="0 0 0 0" />
+        </body>
+      </body>
+      <body name="thigh_link_3" pos="-0.10590000000000402 0.036499999999999991 -0.03949999999999998" quat="0.17812351735642551 -0.68430403518069005 -0.68430403518069016 -0.17812351735642537">
+        <inertial pos="-5.9520904872711888E-05 0.0046565384242701069 0.018478616570325901" mass="0.015878814570679467" fullinertia="4.1207766504078517E-06 1.0353114603259009E-05 7.5369611684706663E-06 -6.2316217114848033E-09 3.3830828127084263E-06 -1.0258106286215596E-06" />
+        <joint name="thigh_joint_3" type="hinge" pos="0 0 0" axis="0 1 0" limited="false" damping="0.05" armature="0.0001" />
+        <geom name="thigh_link_3_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="thigh_link_3_visual_0_mesh" rgba="0.79607843137254897 0.82352941176470584 0.93725490196078431 1" />
+        <geom name="thigh_link_3_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="thigh_link_3_collision_0_mesh" />
+        <body name="calf_link_3" pos="0 -0.010000000000000009 0.072500000000000009" quat="0.44249300787998053 0.55154323309902686 0.55154323309902675 0.44249300787998042">
+          <inertial pos="0.00019450489392502934 -0.086826628524619753 5.3478413979179962E-05" mass="0.016045735848070283" fullinertia="4.7498462530185828E-05 4.5810360420190102E-05 1.8980353350101672E-06 -1.6499946879150013E-07 4.8036186056713446E-10 5.1346191321552521E-06" />
+          <joint name="calf_joint_3" type="hinge" pos="0 0 0" axis="-0.99999999999999978 0 0" limited="false" damping="0.05" armature="0.0001" />
+          <geom name="calf_link_3_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="calf_link_3_visual_0_mesh" rgba="0.79607843137254897 0.82352941176470584 0.93725490196078431 1" />
+          <geom name="calf_link_3_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="calf_link_3_collision_0_mesh" />
+          <site name="loop_2_center_calf_link_3" pos="-0.013399999999999992 -0.14000000000000004 0" size="0.0015" rgba="0 0 0 0" />
+          <site name="loop_2_axis_calf_link_3" pos="0.011599999999999997 -0.14000000000000004 0" size="0.0015" rgba="0 0 0 0" />
+          <body name="wheel_motor_fixed_2" pos="-0.013399999999999995 -0.14000000000000012 0" quat="0.70710678118654757 0 0 0.70710678118654746">
+            <inertial mass="0.45677560693678732" pos="1.9139281312158476e-07 0.021323949150260455 1.5167939785473873e-07" fullinertia="0.00021531022936479506 0.00013584908362873109 0.00021617017048882367 -2.6288289635940699e-07 -1.0207476435053998e-07 3.314772040638777e-08" />
+            <geom name="wheel_motor_fixed_2_visual" type="mesh" mesh="wheel_motor_fixed_2_mesh" group="2" contype="0" conaffinity="0" rgba="0.28 0.28 0.28 1" />
+          </body>
+          <body name="wheel_link_2" pos="-0.013399999999999995 -0.14000000000000012 0" quat="0.70710678118654757 0 0 0.70710678118654746">
+            <inertial mass="0.020242319091713621" pos="-0.00080015164117076896 0.033809227372829827 9.855186768672191e-05" fullinertia="1.2053476240389543e-05 1.329709204551212e-05 1.204053557619555e-05 -6.2036788197284945e-08 1.5202600221841861e-10 7.4824350298281347e-09" />
+            <joint name="wheel_joint_2" type="hinge" pos="0 0 0" axis="0 -0.99999999999999978 0" limited="false" damping="0.05" armature="0.0001" />
+            <geom name="wheel_link_2_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="wheel_link_2_visual_0_mesh" rgba="0.20000000000000001 0.20000000000000001 0.20000000000000001 1" />
+            <geom name="wheel_link_2_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="wheel_link_2_collision_0_mesh" />
+          </body>
+        </body>
+      </body>
+      <body name="thigh_link_4" pos="-0.091400000000003992 0.036500000000000137 0.039500000000000091" quat="0.66462562455860219 -0.24139755421314438 -0.24139755421314443 -0.66462562455860219">
+        <inertial pos="0 -1.3877787807814457E-17 0.033233842498819444" mass="0.010481247941619202" fullinertia="1.0277748175389293E-06 8.6670046433129899E-06 7.7647045805966479E-06 -1.1523014856592439E-22 -1.246598443353037E-06 2.8672711336168205E-22" />
+        <joint name="thigh_joint_4" type="hinge" pos="0 0 0" axis="0 1 0" limited="false" damping="0.05" armature="0.0001" />
+        <geom name="thigh_link_4_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="thigh_link_4_visual_0_mesh" rgba="0.79607843137254897 0.82352941176470584 0.93725490196078431 1" />
+        <geom name="thigh_link_4_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="thigh_link_4_collision_0_mesh" />
+        <body name="calf_link_4" pos="0 -0.009999999999999995 0.072499999999999565" quat="0.050833074746316043 0.70527724939333991 0.70527724939334002 0.05083307474631605">
+          <inertial pos="-7.2115334259770236E-09 -3.2129789944601583E-05 0.10571737859915031" mass="0.024458664976418888" fullinertia="6.3224463091520808E-05 2.3770255349966884E-06 6.1214948398342607E-05 -1.998925429993727E-13 1.5715933118016708E-11 -6.647824514813232E-06" />
+          <joint name="calf_joint_4" type="hinge" pos="0 0 0" axis="1 0 0" limited="false" damping="0.05" armature="0.0001" />
+          <geom name="calf_link_4_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="calf_link_4_visual_0_mesh" rgba="0.79607843137254897 0.82352941176470584 0.93725490196078431 1" />
+          <geom name="calf_link_4_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="calf_link_4_collision_0_mesh" />
+          <site name="loop_2_center_calf_link_4" pos="-0.027900000000000008 0 0.1399999999999999" size="0.0015" rgba="0 0 0 0" />
+          <site name="loop_2_axis_calf_link_4" pos="-0.002900000000000015 0 0.1399999999999999" size="0.0015" rgba="0 0 0 0" />
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <equality>
+    <connect name="wheel_axle_1_center" site1="loop_1_center_calf_link_1" site2="loop_1_center_calf_link_2" solref="0.006 1" solimp="0.99 0.999 0.001" />
+    <connect name="wheel_axle_1_axis" site1="loop_1_axis_calf_link_1" site2="loop_1_axis_calf_link_2" solref="0.006 1" solimp="0.99 0.999 0.001" />
+    <connect name="wheel_axle_2_center" site1="loop_2_center_calf_link_3" site2="loop_2_center_calf_link_4" solref="0.006 1" solimp="0.99 0.999 0.001" />
+    <connect name="wheel_axle_2_axis" site1="loop_2_axis_calf_link_3" site2="loop_2_axis_calf_link_4" solref="0.006 1" solimp="0.99 0.999 0.001" />
+  </equality>
+  <contact>
+    <exclude body1="calf_link_1" body2="calf_link_2" />
+    <exclude body1="wheel_link_1" body2="calf_link_1" />
+    <exclude body1="wheel_link_1" body2="calf_link_2" />
+    <exclude body1="base_link" body2="thigh_link_1" />
+    <exclude body1="base_link" body2="thigh_link_2" />
+    <exclude body1="calf_link_3" body2="calf_link_4" />
+    <exclude body1="wheel_link_2" body2="calf_link_3" />
+    <exclude body1="wheel_link_2" body2="calf_link_4" />
+    <exclude body1="base_link" body2="thigh_link_3" />
+    <exclude body1="base_link" body2="thigh_link_4" />
+  </contact>
+  <custom>
+    <text name="rs02_n5065_closed_loops" data="3" />
+  </custom>
+</mujoco>
