@@ -20,6 +20,7 @@ from mjlab.managers.reward_manager import RewardTermCfg
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 from mjlab.managers.termination_manager import TerminationTermCfg
 from mjlab.scene import SceneCfg
+from mjlab.sensor import ContactMatch, ContactSensorCfg
 from mjlab.sim import MujocoCfg, SimulationCfg
 from mjlab.terrains import TerrainEntityCfg
 from mjlab.utils.noise import UniformNoiseCfg as Unoise
@@ -226,13 +227,14 @@ def wheelleg_env_cfg(
           func=rew.track_forward_velocity, weight=2.0, params={"std": 0.35}
       ),
       "track_yaw_rate": RewardTermCfg(
-          func=rew.track_yaw_rate, weight=1.0, params={"std": 0.5}
+          func=rew.track_yaw_rate, weight=2.0, params={"std": 0.6}
       ),
       "track_leg_length": RewardTermCfg(
           func=rew.track_leg_length, weight=1.5, params={"std": 0.006}
       ),
-      "upright": RewardTermCfg(func=rew.upright, weight=1.0, params={"std": 0.12}),
-      "roll_l2": RewardTermCfg(func=rew.roll_l2, weight=-1.0),
+      "upright": RewardTermCfg(func=rew.upright, weight=1.0, params={"std": 0.30}),
+      "pitch_l2": RewardTermCfg(func=rew.pitch_l2, weight=-4.0),
+      "roll_l2": RewardTermCfg(func=rew.roll_l2, weight=-1.5),
       "keep_legs_symmetric": RewardTermCfg(func=rew.keep_legs_symmetric, weight=-0.5),
       "action_rate_l2": RewardTermCfg(func=rew.action_rate_l2, weight=-0.05),
       "joint_torques_l2": RewardTermCfg(func=rew.joint_torques_l2, weight=-5e-4),
@@ -247,7 +249,10 @@ def wheelleg_env_cfg(
       "time_out": TerminationTermCfg(func=envs_mdp.time_out, time_out=True),
       "fallen": TerminationTermCfg(
           func=term.fallen,
-          params={"limit_pitch": math.radians(60.0), "limit_roll": math.radians(60.0)},
+          params={"limit_pitch": math.radians(45.0), "limit_roll": math.radians(40.0)},
+      ),
+      "chassis_contact": TerminationTermCfg(
+          func=term.chassis_contact, params={"min_force": 2.0}
       ),
       "low_base": TerminationTermCfg(
           func=term.low_base, params={"minimum_height": 0.03}
@@ -256,12 +261,25 @@ def wheelleg_env_cfg(
   }
 
   # ------------------------------------------------------------------ scene
+  # Chassis-ground contact is used as a "you fell over" termination.
+  body_ground = ContactSensorCfg(
+      name="body_ground_contact",
+      primary=ContactMatch(
+          mode="geom", pattern=("base_link_collision_0",), entity="robot"
+      ),
+      secondary=ContactMatch(mode="body", pattern="terrain"),
+      fields=("force",),
+      reduce="netforce",
+      num_slots=1,
+  )
+
   scene = SceneCfg(
       num_envs=num_envs if not play else 1,
       env_spacing=1.0,
       extent=2.0,
       terrain=TerrainEntityCfg(terrain_type="plane"),
       entities={"robot": get_wheelleg_robot_cfg()},
+      sensors=(body_ground,),
   )
 
   return ManagerBasedRlEnvCfg(
@@ -281,8 +299,10 @@ def wheelleg_env_cfg(
               integrator="implicitfast",
               cone="elliptic",
               impratio=10.0,
+              # The diamond legs are closed by stiff equality constraints, so give
+              # the Newton line search more room than the standard 20 iterations.
               iterations=20,
-              ls_iterations=20,
+              ls_iterations=50,
           ),
       ),
       decimation=5,

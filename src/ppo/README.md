@@ -33,51 +33,77 @@ src/ppo/
     scripts/
       play.py                   # 播放（可覆盖演示指令）
       train.py                  # 训练入口（转发 mjlab）
+      check_env.py              # 无界面环境自检（建环境 + 空动作跑 5 s）
+      evaluate.py               # 无界面评估 checkpoint（站立/前进/后退/转向）
+      render_video.py           # 无界面渲染演示视频（EGL）
+  train_ppo.sh                  # 训练脚本（.sh，见下）
+  eval_ppo.sh                   # 评估 / 出视频脚本
 ```
 
-## 安装（在有 GPU 的机器上）
+## 安装（uv workspace 方式，远程 4090 机器已按此配置）
+
+`mjlab_ws` 是一个 uv workspace（`mjlab` + `cartpole` + `go2` 共用一个 `.venv`）。把本包作为
+workspace 成员加进去，只需在 `mjlab_ws/pyproject.toml` 里加三处：
+
+```toml
+[project]
+dependencies = ["mjlab[cu130]", "cartpole", "go2", "wheelleg-ppo"]
+
+[tool.uv.workspace]
+members = ["mjlab", "cartpole", "go2", "wheelleg_rlsim/src/ppo"]
+
+[tool.uv.sources]
+wheelleg-ppo = { workspace = true }
+```
+
+然后：
 
 ```bash
-# 1) mjlab 环境（按其官方方式，uv 工程里已经锁好 CUDA 版本）
-cd <mjlab_ws> && uv sync
-
-# 2) 把本任务装进同一个环境（editable，注册 mjlab.tasks entry point）
-uv pip install -e <repo>/src/ppo
-
-# 3) 确认任务已注册
-uv run list-envs        # 应出现 Mjlab-WheelLeg
+cd <mjlab_ws> && uv sync          # 首次会装 torch cu130 + mujoco-warp（约 6 GB）
+uv run list-envs                  # 应出现 Mjlab-WheelLeg
 ```
 
-> 本机没有 GPU，也没有安装 `mjlab` / `mujoco-warp`，所以这里**只提交代码、不训练、不跑环境**。
-> 所有数值（权重、DR 范围、PPO 超参）都是按 GO2 / cartpole 参考工程缩放出来的起点，需要上机后再调。
+（也可以不加入 workspace，直接 `uv pip install -e <repo>/src/ppo` 装进现有 venv，效果相同。）
 
 ## 训练
 
 ```bash
-uv run python -m wheelleg_ppo.scripts.train Mjlab-WheelLeg \
-    --agent.max-iterations 3000 --log-root logs/wheelleg_ppo
-# 或直接用 mjlab 的入口
-uv run python -m mjlab.scripts.train Mjlab-WheelLeg --agent.max-iterations 3000
+# 默认：4096 env、1500 iter、每 50 iter 存 checkpoint、tensorboard
+./wheelleg_rlsim/src/ppo/train_ppo.sh
+
+# 改规模 / 轮数 / run 名字
+NUM_ENVS=8192 ITERS=3000 SAVE_INTERVAL=25 RUN_NAME=v4 ./wheelleg_rlsim/src/ppo/train_ppo.sh
+
+# 冒烟（十几秒跑完）
+RUN_NAME=dbg NUM_ENVS=16 ITERS=2 ./wheelleg_rlsim/src/ppo/train_ppo.sh
 ```
 
-日志写到 `logs/wheelleg_ppo/<experiment>/<run>/`，checkpoint 形如 `model_<it>.pt`。
+脚本做的事：定位 uv workspace 根 → `export CUDA_VISIBLE_DEVICES=0`（mjlab 靠它决定用 GPU，
+不设会退回 CPU）→ `uv run python -m mjlab.scripts.train Mjlab-WheelLeg ...`。
+日志与 checkpoint 在 `src/ppo/logs/wheelleg_ppo/<时间戳>_<RUN_NAME>/`：
 
-## 播放 / 演示
+```
+uv run tensorboard --logdir wheelleg_rlsim/src/ppo/logs
+```
+
+## 评估 / 演示
 
 ```bash
-# 没有 checkpoint 时先看环境（zero 策略＝不控制，机器人会倒）
-uv run python -m wheelleg_ppo.scripts.play --agent zero
+./wheelleg_rlsim/src/ppo/eval_ppo.sh                  # 用最新 checkpoint
+./wheelleg_rlsim/src/ppo/eval_ppo.sh <model_xxx.pt>   # 指定 checkpoint
+VIDEO=1 ./wheelleg_rlsim/src/ppo/eval_ppo.sh          # 再渲染一段 mp4
+```
 
-# 训练好的策略
-uv run python -m wheelleg_ppo.scripts.play --agent trained \
-    --checkpoint-file logs/wheelleg_ppo/<run>/model_<it>.pt
+也可以直接用 mjlab 的官方入口（需要图形界面或 Viser 网页）：
 
-# 固定指令演示（前进 0.4 m/s、不转、腿长取默认）
-uv run python -m wheelleg_ppo.scripts.play --agent trained \
-    --checkpoint-file ... --vx 0.4 --wz 0.0
-
-# 兼容 mjlab 原生入口
+```bash
+# 看环境本身（zero 策略＝不控制，机器人会倒）
 uv run python -m mjlab.scripts.play Mjlab-WheelLeg --agent zero --num-envs 1
+
+# 训练好的策略 + Viser 网页查看器（Command 面板的摇杆可实时改指令）
+uv run python -m mjlab.scripts.play Mjlab-WheelLeg --agent trained \
+    --checkpoint-file wheelleg_rlsim/src/ppo/logs/wheelleg_ppo/<run>/model_2000.pt \
+    --num-envs 1 --viewer viser
 ```
 
 play 的演示指令序列（`env_cfg.PLAY_SEQUENCE`，每段 3–4 s，循环）：
@@ -96,7 +122,7 @@ play 的演示指令序列（`env_cfg.PLAY_SEQUENCE`，每段 3–4 s，循环�
 这就是参考 SuperMimic 的做法：**机体系速度指令**（`[vx, wz]`）+ 保持若干秒，再加"站立"段；
 轮腿多一个腿长通道。Viser 查看器里勾选 `Command → Enable joystick` 可以随时接管。
 
-## 观测（35 维）
+## 观测（39 维）
 
 | 观测项 | 维数 | 含义 | 对应传统控制 |
 | --- | --- | --- | --- |
@@ -110,7 +136,7 @@ play 的演示指令序列（`env_cfg.PLAY_SEQUENCE`，每段 3–4 s，循环�
 | `yaw_rate` | 1 | 偏航角速度 | 转向 PID 反馈 |
 | `base_lin_vel` | 3 | 机体系（前进/侧向/竖直）速度 | LQR 的 `v` |
 | `joint_pos` | 4 | 4 髋相对默认位（轮转角无界，不喂） | PD 目标跟踪 |
-| `joint_vel` | 6 | 关节速度 | PD 微分项 |
+| `joint_vel` | 10 | 全部关节速度（含 4 被动小腿） | PD 微分项 |
 | `actions` | 6 | 上一步动作 | — |
 | `command` | 3 | `[2*vx, 1.5*wz, 100*(L0-L0_nom)]` | 指令 |
 
@@ -127,18 +153,60 @@ critic 组不加噪声且能看到未缩放的腿长（特权信息）。
 | 项 | 权重 | 说明 |
 | --- | --- | --- |
 | `track_forward_velocity` | 2.0 | `exp(-(vx-vx*)^2/0.35^2)`（含 vy/vz 罚） |
-| `track_yaw_rate` | 1.0 | `exp(-(wz-wz*)^2/0.5^2)`（含 wx/wy 罚） |
+| `track_yaw_rate` | 2.0 | `exp(-(wz-wz*)^2/0.6^2)`（含 wx/wy 罚） |
 | `track_leg_length` | 1.5 | `exp(-(L0-L0*)^2/0.006^2)` |
-| `upright` | 1.0 | `exp(-(pitch^2+roll^2)/0.12^2)` |
-| `roll_l2` | -1.0 | 横滚惩罚 |
+| `upright` | 1.0 | `exp(-(pitch^2+roll^2)/0.30^2)` |
+| `pitch_l2` | -4.0 | 俯仰平方惩罚（把策略从"趴着走"的局部最优拉回直立） |
+| `roll_l2` | -1.5 | 横滚惩罚 |
 | `keep_legs_symmetric` | -0.5 | 左右腿长/腿角不一致惩罚（防劈叉） |
 | `action_rate_l2` / `joint_torques_l2` / `joint_vel_l2` | 小负 | 平滑、能耗 |
 | `leg_length_rate_l2` / `leg_angle_rate_l2` | 负 | 腿长/腿角变化平滑 |
 | `alive` | 0.5 | 存活 |
 
-终止：超时、`|pitch|` 或 `|roll|` > 60°、base 高度 < 0.03 m、NaN。
+终止：超时（20 s）、`|pitch|` > 45°、`|roll|` > 40°、base 高度 < 0.03 m、
+**底盘 `base_link` 与地面接触**（`body_ground_contact` 接触传感器，见下文调参记录）、NaN。
 DR（`dr_scale` 缩放，play 时关闭）：每 2–5 s 随机推速度；reset 时随机 xy/偏航、关节零位。
-物理：`timestep=0.002`、`decimation=5`（100 Hz 控制）、`implicitfast`、椭圆锥。
+物理：`timestep=0.002`、`decimation=5`（100 Hz 控制）、`implicitfast`、椭圆锥、`ls_iterations=50`。
+
+## 训练结果（2026-11-27，远程 RTX 4090 D）
+
+`mjlab_ws` + `Mjlab-WheelLeg`，4096 env、2000 iter、**1 h 37 min**（约 44 k steps/s），
+checkpoint：`src/ppo/logs/wheelleg_ppo/2026-11-27_11-49-21_v3/model_1999.pt`。
+
+![训练曲线](docs/train_curve.png)
+
+左：每回合（20 s）总奖励从 0 涨到 ~9800；右：平均回合长度从 ~50 步涨到 ~1800 步（2000 步＝20 s 不掉）。
+
+无界面评估（`eval_ppo.sh`，4 env，每项 20–30 s，关 DR、固定指令）：
+
+| 指令 | RMS ‖vx−vx*‖ | RMS ‖wz−wz*‖ | mean\|pitch\| | 摔倒次数 |
+| --- | --- | --- | --- | --- |
+| 站立 (0, 0) 30 s | 0.033 m/s | 0.279 rad/s | 0.007 rad (0.4°) | 0 |
+| 前进 0.30 m/s | 0.100 m/s | 0.232 rad/s | 0.017 rad | 0 |
+| 后退 −0.25 m/s | 0.056 m/s | 0.095 rad/s | 0.019 rad | 0 |
+| 原地转 0.5 rad/s | 0.048 m/s | 0.125 rad/s | 0.007 rad | 0 |
+| 边走边转 (0.25, 0.3) | 0.068 m/s | 0.202 rad/s | 0.016 rad | 0 |
+
+结论：站立几乎完全竖直（俯仰 0.4°）、30 s 不摔；前进/后退速度跟踪误差 3–10 cm/s
+（满量程 0.5 m/s）；偏航角速度可跟但精度一般（轮子同轴，转向只靠差速摩擦，
+是这套机构的物理弱项，也是 LQR 版本同样较弱的一环）。
+
+演示视频：`docs/demo.mp4`（9 s，播放 `PLAY_SEQUENCE`：站立→前进→停→左转→右转→后退→蹲→站高），
+一帧截图见 `docs/demo_frame.png`。
+
+## 调参记录（训崩了两次后的修法）
+
+1. **`default_joint_pos` 已经是 `(num_envs, n_joint)`**，动作项里不能再 `unsqueeze(0).repeat(...)`
+   （会变成 3 维报错）；直接 `clone()` / 按 `env_ids` 赋值。
+2. **"坐着"局部最优**：只用 `upright = exp(-(pitch²+roll²)/0.12²)` 时，pitch > 0.3 rad 后梯度消失，
+   策略学会趴着（pitch ≈ 0.55 rad、base 0.044 m）——不摔、但完全不跟踪指令，奖励还过得去。
+   修法：加 `pitch_l2`（−4.0）、`upright` std 放宽到 0.30、pitch 终止阈值收到 45°。
+3. **关键一步：底盘触地即终止**。用 `ContactSensorCfg` 监视 `base_link_collision_0` 与
+   `terrain` 的接触（`reduce="netforce"`），一旦 >2 N 就结束回合，彻底堵死"坐在地上"这个局部最优。
+   加完之后 200 iter 内就从"趴着"变成"站着"。
+4. **闭链等式约束偏刚性**，Newton 线搜索 20 次不够（日志刷 `linesearch iterations limit reached`），
+   `ls_iterations` 20 → 50。
+5. 观测里 `joint_vel` 是 10 维（含 4 个被动小腿关节），所以总观测是 39 维而不是 35。
 
 ## 与参考工程（go2）的差异
 

@@ -90,7 +90,8 @@ class WheelLegAction(ActionTerm):
     )
 
     self._raw_actions = torch.zeros(self.num_envs, self.action_dim, device=self.device)
-    self._hip_target = self._q_default.unsqueeze(0).repeat(self.num_envs, 1)
+    # default_joint_pos is already per-environment: (num_envs, n_hip).
+    self._hip_target = self._q_default.clone()
 
   @property
   def action_dim(self) -> int:
@@ -125,4 +126,4 @@ class WheelLegAction(ActionTerm):
     if env_ids is None:
       env_ids = slice(None)
     self._raw_actions[env_ids] = 0.0
-    self._hip_target[env_ids] = self._q_default
+    self._hip_target[env_ids] = self._q_default[env_ids]

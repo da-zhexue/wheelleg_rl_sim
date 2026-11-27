@@ -56,6 +56,16 @@ def roll_l2(env) -> torch.Tensor:
   return torch.square(attitude(env)["roll"])
 
 
+def pitch_l2(env) -> torch.Tensor:
+  """Penalise body pitch.
+
+  The Gaussian ``upright`` term is flat far from vertical, so this quadratic
+  term keeps pulling the policy back to the upright posture (without it the
+  policy settles in a leaned "wheelie" equilibrium that still tracks velocity).
+  """
+  return torch.square(attitude(env)["pitch"])
+
+
 def leg_length_rate_l2(env) -> torch.Tensor:
   """Penalise fast leg-length changes (the leg PID should stay calm)."""
   return torch.sum(torch.square(legs_state(env)["dL0"]), dim=-1)
