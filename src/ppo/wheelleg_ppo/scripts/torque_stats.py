@@ -46,16 +46,13 @@ def main() -> None:
 
   env_cfg = load_env_cfg(TASK_ID, play=True)
   env_cfg.scene.num_envs = cfg.num_envs
-  _, (vx0, wz0, l0) = env_cfg.commands["command"].play_sequence[0]
-  env_cfg.commands["command"].play_sequence = (
-      (
-          1.0e9,
-          (
-              cfg.vx,
-              cfg.wz,
-              l0 if cfg.leg_length is None else cfg.leg_length,
-          ),
-      ),
+  cmd_cfg = env_cfg.commands["command"]
+  base_cmd = cmd_cfg.fixed_command or (0.0, 0.0, 0.058434746)
+  cmd_cfg.play_sequence = None
+  cmd_cfg.fixed_command = (
+      cfg.vx,
+      cfg.wz,
+      base_cmd[2] if cfg.leg_length is None else cfg.leg_length,
   )
   agent_cfg = load_rl_cfg(TASK_ID)
   env = ManagerBasedRlEnv(cfg=env_cfg, device=cfg.device)

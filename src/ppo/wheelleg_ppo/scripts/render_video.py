@@ -18,7 +18,7 @@ from mjlab.envs import ManagerBasedRlEnv
 from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 from mjlab.tasks.registry import load_env_cfg, load_rl_cfg, load_runner_cls
 from mjlab.utils.wrappers import VideoRecorder
-from wheelleg_ppo.tasks import TASK_ID
+from wheelleg_ppo.tasks import DEMO_TASK_ID, TASK_ID
 
 
 @dataclass
@@ -29,22 +29,32 @@ class VideoConfig:
   out: str = "videos"
   width: int = 640
   height: int = 480
-  distance: float = 0.55
-  elevation: float = -18.0
-  azimuth: float = 135.0
+  distance: float = 0.75
+  elevation: float = 28.0
+  azimuth: float = 130.0
+  demo: bool = True
+  """Play the scripted demo sequence (else a fixed setpoint: vx/wz/leg_length)."""
+  vx: float = 0.0
+  wz: float = 0.0
+  leg_length: float = 0.0584
 
 
 def main() -> None:
   cfg = tyro.cli(VideoConfig, config=mjlab.TYRO_FLAGS)
 
-  env_cfg = load_env_cfg(TASK_ID, play=True)
+  task_id = DEMO_TASK_ID if cfg.demo else TASK_ID
+  env_cfg = load_env_cfg(task_id, play=True)
   env_cfg.scene.num_envs = 1
   env_cfg.viewer.width = cfg.width
   env_cfg.viewer.height = cfg.height
   env_cfg.viewer.distance = cfg.distance
   env_cfg.viewer.elevation = cfg.elevation
   env_cfg.viewer.azimuth = cfg.azimuth
-  agent_cfg = load_rl_cfg(TASK_ID)
+  if not cfg.demo:
+    cmd_cfg = env_cfg.commands["command"]
+    cmd_cfg.play_sequence = None
+    cmd_cfg.fixed_command = (cfg.vx, cfg.wz, cfg.leg_length)
+  agent_cfg = load_rl_cfg(task_id)
 
   base_env = ManagerBasedRlEnv(cfg=env_cfg, device=cfg.device, render_mode="rgb_array")
   out_dir = Path(cfg.checkpoint).parent / cfg.out
@@ -58,7 +68,7 @@ def main() -> None:
   )
   wrapped = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
 
-  runner_cls = load_runner_cls(TASK_ID) or MjlabOnPolicyRunner
+  runner_cls = load_runner_cls(task_id) or MjlabOnPolicyRunner
   runner = runner_cls(wrapped, asdict(agent_cfg), device=cfg.device)
   runner.load(
       str(Path(cfg.checkpoint)),

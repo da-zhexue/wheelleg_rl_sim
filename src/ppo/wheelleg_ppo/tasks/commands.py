@@ -49,7 +49,14 @@ class WheelLegCommandCfg(CommandTermCfg):
   """Fraction of environments that get a standing command (zero velocity)."""
 
   play_sequence: tuple[tuple[float, tuple[float, float, float]], ...] | None = None
-  """Scripted demo commands ``(duration_s, (vx, wz, L0))`` used in play mode."""
+  """Scripted demo commands ``(duration_s, (vx, wz, L0))`` used in play mode.
+
+  Only for the demo task (``Mjlab-WheelLeg-Demo``); it takes precedence over
+  ``fixed_command``.
+  """
+
+  fixed_command: tuple[float, float, float] | None = None
+  """Constant play command ``(vx, wz, L0)``; set by ``--vx/--wz/--leg-length``."""
 
   def build(self, env: ManagerBasedRlEnv) -> "WheelLegCommand":
     return WheelLegCommand(self, env)
@@ -83,8 +90,11 @@ class WheelLegCommand(CommandTerm):
   # ------------------------------------------------------------------ commands
 
   def _resample_command(self, env_ids: torch.Tensor) -> None:
-    # Playback drives the command from the scripted sequence instead of sampling.
+    # Playback drives the command (fixed setpoint or scripted sequence).
     if self._sequence:
+      return
+    if self.cfg.fixed_command is not None:
+      self._apply_fixed_command(env_ids)
       return
     r = torch.empty(len(env_ids), device=self.device)
     lo, hi = self.cfg.ranges.lin_vel_x
@@ -105,6 +115,21 @@ class WheelLegCommand(CommandTerm):
     del env_ids
     if self._sequence:
       self._advance_sequence()
+    elif self.cfg.fixed_command is not None:
+      self._apply_fixed_command(None)
+
+  def _apply_fixed_command(self, env_ids: torch.Tensor | None) -> None:
+    """Hold the user-provided ``(vx, wz, L0)`` setpoint."""
+    assert self.cfg.fixed_command is not None
+    vx, wz, l0 = self.cfg.fixed_command
+    if env_ids is None:
+      self._command[:, 0] = vx
+      self._command[:, 1] = wz
+      self._command[:, 2] = l0
+    else:
+      self._command[env_ids, 0] = vx
+      self._command[env_ids, 1] = wz
+      self._command[env_ids, 2] = l0
 
   def _advance_sequence(self) -> None:
     """Walk the scripted play commands (all environments share one clock)."""

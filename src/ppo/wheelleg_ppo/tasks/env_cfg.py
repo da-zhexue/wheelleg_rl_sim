@@ -59,14 +59,17 @@ def wheelleg_env_cfg(
     play: bool = False,
     num_envs: int = 32,
     dr_scale: float = 1.0,
+    demo: bool = False,
 ) -> ManagerBasedRlEnvCfg:
   """Build the wheel-leg task configuration.
 
   Args:
-      play: evaluation mode: deterministic commands (demo script), no noise and
-          no random pushes, long episodes, one environment by default.
+      play: evaluation mode: deterministic commands, no noise and no random
+          pushes, long episodes, one environment by default.
       num_envs: number of parallel environments.
       dr_scale: domain-randomization amplitude (0 disables).
+      demo: play with the scripted ``PLAY_SEQUENCE`` instead of a fixed setpoint
+          (used by the ``Mjlab-WheelLeg-Demo`` task for showcase videos).
   """
   noise = (not play) and dr_scale > 0.0
 
@@ -175,7 +178,10 @@ def wheelleg_env_cfg(
         resampling_time_range=(1e9, 1e9),
         rel_standing_envs=0.0,
         debug_vis=False,
-        play_sequence=PLAY_SEQUENCE,
+        # Play follows the user's setpoint by default; the scripted demo sequence
+        # is only used by the separate Mjlab-WheelLeg-Demo task (demo=True).
+        fixed_command=None if demo else (0.0, 0.0, DEFAULT_LEG_LENGTH),
+        play_sequence=PLAY_SEQUENCE if demo else None,
         ranges=WheelLegCommandCfg.Ranges(
             lin_vel_x=(-0.5, 0.5),
             ang_vel_z=(-0.8, 0.8),

@@ -29,7 +29,7 @@ import tyro
 
 import wheelleg_ppo.tasks  # noqa: F401  (registers the tasks)
 from mjlab.scripts.play import PlayConfig, run_play
-from wheelleg_ppo.tasks import TASK_ID, configure_play_command
+from wheelleg_ppo.tasks import DEMO_TASK_ID, TASK_ID, configure_play_command
 
 
 @dataclass
@@ -42,17 +42,21 @@ class DemoConfig:
   viewer: Literal["auto", "native", "viser"] = "auto"
   no_terminations: bool = False
   log_root: str = "logs/rsl_rl"
-  vx: float | None = None
-  """Override the demo forward velocity (m/s); None keeps the script."""
-  wz: float | None = None
-  """Override the demo yaw rate (rad/s); None keeps the script."""
-  leg_length: float | None = None
-  """Override the demo virtual leg length (m); None keeps the script."""
+  vx: float = 0.0
+  """Forward-velocity setpoint (m/s)."""
+  wz: float = 0.0
+  """Yaw-rate setpoint (rad/s)."""
+  leg_length: float = 0.0584
+  """Virtual leg length / body-height setpoint (m), achievable ~0.0572-0.0654."""
+  demo: bool = False
+  """Ignore the setpoints and play the scripted demo sequence instead."""
 
 
 def main() -> None:
   cfg = tyro.cli(DemoConfig, config=mjlab.TYRO_FLAGS)
-  configure_play_command(cfg.vx, cfg.wz, cfg.leg_length)
+  task_id = DEMO_TASK_ID if cfg.demo else TASK_ID
+  if not cfg.demo:
+    configure_play_command(cfg.vx, cfg.wz, cfg.leg_length, task_id=task_id)
   play_cfg = PlayConfig(
       agent=cfg.agent,
       checkpoint_file=cfg.checkpoint_file,
@@ -62,7 +66,7 @@ def main() -> None:
       no_terminations=cfg.no_terminations,
       log_root=cfg.log_root,
   )
-  run_play(TASK_ID, play_cfg)
+  run_play(task_id, play_cfg)
 
 
 if __name__ == "__main__":

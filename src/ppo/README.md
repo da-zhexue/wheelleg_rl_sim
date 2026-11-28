@@ -86,44 +86,61 @@ RUN_NAME=dbg NUM_ENVS=16 ITERS=2 ./wheelleg_rlsim/src/ppo/train_ppo.sh
 uv run tensorboard --logdir wheelleg_rlsim/src/ppo/logs
 ```
 
-## 评估 / 演示
+## play：按你的设定值跑（不是固定演示）
+
+`Mjlab-WheelLeg` 的 play **默认就是"按设定值跟"**，指令默认是"原地站立"（vx=0, wz=0, L0=标称），
+用三个参数给它设值即可：
 
 ```bash
-./wheelleg_rlsim/src/ppo/eval_ppo.sh                  # 用最新 checkpoint
-./wheelleg_rlsim/src/ppo/eval_ppo.sh <model_xxx.pt>   # 指定 checkpoint
-VIDEO=1 ./wheelleg_rlsim/src/ppo/eval_ppo.sh          # 再渲染一段 mp4
+CK=wheelleg_rlsim/src/ppo/logs/wheelleg_ppo/<run>/model_2899.pt
+
+# 前进 0.35 m/s
+uv run python -m wheelleg_ppo.scripts.play --agent trained --checkpoint-file $CK --vx 0.35
+
+# 边走边转 + 把机身抬高到 0.064 m
+uv run python -m wheelleg_ppo.scripts.play --agent trained --checkpoint-file $CK \
+    --vx 0.25 --wz 0.3 --leg-length 0.064
+
+# 想看你之前那种脚本化演示（站立→蹲→站高→前进→转向→后退）就加 --demo
+uv run python -m wheelleg_ppo.scripts.play --agent trained --checkpoint-file $CK --demo
 ```
 
-也可以直接用 mjlab 的官方入口（需要图形界面或 Viser 网页）：
+| 参数 | 含义 | 建议范围 |
+| --- | --- | --- |
+| `--vx` | 机体系前进速度 (m/s) | −0.5 … 0.5 |
+| `--wz` | 偏航角速度 (rad/s) | −0.8 … 0.8 |
+| `--leg-length` | 虚拟腿长＝机身高度 (m) | 0.0572 … 0.0654 |
+| `--demo` | 忽略上面三个值，跑脚本化演示 | — |
+
+查看器起来后，Viser 的 `Command` 面板里勾 `Enable joystick` 还能用滑块实时改这三个量。
+
+> 注：mjlab 官方的 `python -m mjlab.scripts.play Mjlab-WheelLeg` 也能跑（`PlayConfig`
+> 里没有 env 字段，所以它只能用注册表里的默认指令＝站立）；要用自己的设定值就用上面这个
+> 薄封装 `wheelleg_ppo.scripts.play`。脚本化演示另注册了一个任务 `Mjlab-WheelLeg-Demo`
+> （`--demo` 就是切到它），这样"固定演示"和"按设定值"互不干扰。
+
+出视频（默认跑演示序列；`--demo False` 则用设定值）：
 
 ```bash
-# 看环境本身（zero 策略＝不控制，机器人会倒）
-uv run python -m mjlab.scripts.play Mjlab-WheelLeg --agent zero --num-envs 1
-
-# 训练好的策略 + Viser 网页查看器（Command 面板的摇杆可实时改指令）
-uv run python -m mjlab.scripts.play Mjlab-WheelLeg --agent trained \
-    --checkpoint-file wheelleg_rlsim/src/ppo/logs/wheelleg_ppo/<run>/model_2000.pt \
-    --num-envs 1 --viewer viser
+uv run python -m wheelleg_ppo.scripts.render_video --checkpoint $CK \
+    --vx 0.35 --wz 0 --leg-length 0.0584 --demo False --steps 1200
 ```
 
-play 的演示指令序列（`env_cfg.PLAY_SEQUENCE`，每段 3–4 s，循环；高度段放在最前面，方便录视频）：
+评估脚本 `eval_ppo.sh` / `evaluate.py` 也是按设定值跑（每个工况一个 `fixed_command`）。
+
+### 脚本化演示序列（`Mjlab-WheelLeg-Demo`，每段 3–4 s，循环）
 
 | 段 | vx (m/s) | wz (rad/s) | L0 (m) |
 | --- | --- | --- | --- |
 | 站立（标称） | 0 | 0 | 0.0584 |
-| 蹲 | 0 | 0 | 0.0559 |
-| 站高 | 0 | 0 | 0.0604 |
+| 蹲 | 0 | 0 | 0.0575 |
+| 站高 | 0 | 0 | 0.0650 |
 | 回标称 | 0 | 0 | 0.0584 |
 | 前进 | 0.35 | 0 | 0.0584 |
 | 停 | 0 | 0 | 0.0584 |
 | 左转 | 0 | +0.6 | 0.0584 |
 | 右转 | 0 | −0.6 | 0.0584 |
 | 后退 | −0.25 | 0 | 0.0584 |
-
-（腿长通道限制在 0.0554–0.0608，这是 4 杆机构能保持竖直腿的行程，见"答疑 2"。）
-
-这就是参考 SuperMimic 的做法：**机体系速度指令**（`[vx, wz]`）+ 保持若干秒，再加"站立"段；
-轮腿多一个腿长通道。Viser 查看器里勾选 `Command → Enable joystick` 可以随时接管。
 
 ## 观测（39 维）
 
