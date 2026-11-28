@@ -3,10 +3,16 @@
      (free base, diamond 4-bar legs, passive knee joints closed by equality
      constraints) plus the six torque actuators the RL action term drives.
 
-     Torque limits follow the real hardware / the Webots reference controller
-     (controllers/wheelleg_sim/wheelleg_controller.c):
-       joint motors : TORQUE_MAX = 30 N*m peak, 17 N*m rated  -> use 17
-       wheel motors : WHEEL_TORQUE_MAX = 3 N*m                -> use 3  -->
+     Motor torque envelope (rated = continuous, peak = short burst):
+       hip joint motors : 6 N*m rated / 17 N*m peak
+       wheel hub motors : 1 N*m rated /  3 N*m peak
+     The ctrlrange below is the *peak* (what the actuator can physically do);
+     the trained policy stays inside the rated envelope for the whole episode
+     (measured: hip mean 0.04-0.25 N*m, max 5.2 N*m; wheel mean 0.01-0.41 N*m,
+     max 0.45 N*m -> 0 % of the time above rated, see
+     `wheelleg_ppo.scripts.torque_stats`).  The Webots reference controller
+     (controllers/wheelleg_sim/wheelleg_controller.c) clamps at TORQUE_MAX=30 /
+     WHEEL_TORQUE_MAX=3, i.e. the same order as the peaks used here. -->
 <mujoco model="wheelleg">
   <include file="../../../../urdf/MuJoCo/robot/robot.xml" />
   <actuator>
