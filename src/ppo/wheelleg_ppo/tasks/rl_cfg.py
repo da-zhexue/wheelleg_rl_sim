@@ -21,7 +21,9 @@ def wheelleg_ppo_runner_cfg(
           obs_normalization=True,
           distribution_cfg={
               "class_name": "GaussianDistribution",
-              "init_std": 0.5,
+              # Gentler initial exploration: with the real (17 N*m) joint motors a
+              # 0.5 std action throws the robot over within a few steps.
+              "init_std": 0.3,
               "std_type": "scalar",
           },
       ),

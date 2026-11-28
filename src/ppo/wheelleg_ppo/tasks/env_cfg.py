@@ -38,12 +38,13 @@ from .robot import BASE_HEIGHT, get_wheelleg_robot_cfg
 DEFAULT_LEG_LENGTH = NOMINAL_LEG_LENGTH
 
 #: Demo script used by ``play`` (duration_s, (forward velocity, yaw rate, leg length)).
-#: The leg-length channel is limited to the band the 4-bar can actually hold with
-#: the +/-2 N*m hip motors (~0.055-0.062 m), so the crouch/tall entries sit inside it.
+#: With the real joint motors (17 N*m rated, 30 N*m peak, see the asset XML) the
+#: 4-bar can hold its whole geometric range (~0.053-0.067 m), so crouch/tall are
+#: ~5 mm steps instead of the ~2 mm the previous +/-2 N*m clamp allowed.
 PLAY_SEQUENCE: tuple[tuple[float, tuple[float, float, float]], ...] = (
     (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH)),  # stand (nominal height)
-    (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH - 0.0025)),  # crouch (~5 % of body height)
-    (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH + 0.0020)),  # stand tall
+    (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH - 0.0040)),  # crouch
+    (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH + 0.0055)),  # stand tall
     (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH)),  # back to nominal
     (4.0, (0.35, 0.0, DEFAULT_LEG_LENGTH)),  # drive forward
     (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH)),  # stop
@@ -155,13 +156,16 @@ def wheelleg_env_cfg(
   }
 
   # ------------------------------------------------------------------ actions
+  # Hip PD on the real joint motors (17 N*m rated), wheel torque scaled to 1 N*m
+  # per unit action (hub motor limit 3 N*m); a bigger wheel scale made the random
+  # initial policy throw the robot over instantly.
   actions: dict[str, ActionTermCfg] = {
       "wheelleg": WheelLegActionCfg(
           entity_name="robot",
-          hip_scale=0.45,
+          hip_scale=0.35,
           hip_kp=40.0,
-          hip_kd=2.0,
-          wheel_scale=0.8,
+          hip_kd=0.3,
+          wheel_scale=1.0,
       ),
   }
 
@@ -175,7 +179,7 @@ def wheelleg_env_cfg(
         ranges=WheelLegCommandCfg.Ranges(
             lin_vel_x=(-0.5, 0.5),
             ang_vel_z=(-0.8, 0.8),
-            leg_length=(DEFAULT_LEG_LENGTH - 0.0030, DEFAULT_LEG_LENGTH + 0.0024),
+            leg_length=(DEFAULT_LEG_LENGTH - 0.0049, DEFAULT_LEG_LENGTH + 0.0061),
         ),
     )
   else:
@@ -186,7 +190,7 @@ def wheelleg_env_cfg(
         ranges=WheelLegCommandCfg.Ranges(
             lin_vel_x=(-0.5, 0.5),
             ang_vel_z=(-0.8, 0.8),
-            leg_length=(DEFAULT_LEG_LENGTH - 0.0030, DEFAULT_LEG_LENGTH + 0.0024),
+            leg_length=(DEFAULT_LEG_LENGTH - 0.0049, DEFAULT_LEG_LENGTH + 0.0061),
         ),
     )
   commands: dict[str, CommandTermCfg] = {"command": command_cfg}
@@ -200,7 +204,7 @@ def wheelleg_env_cfg(
               "pose_range": {
                   "x": (-0.05, 0.05),
                   "y": (-0.05, 0.05),
-                  "z": (0.0, 0.01),
+                  "z": (0.0, 0.002),
                   "yaw": (-math.pi, math.pi),
               },
           },

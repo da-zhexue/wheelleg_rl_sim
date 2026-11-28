@@ -29,12 +29,16 @@ class WheelLegActionCfg(ActionTermCfg):
   hip_names: tuple[str, ...] = hip_joint_names()
   wheel_names: tuple[str, ...] = wheel_joint_names()
   actuator_names: tuple[str, ...] = hip_actuator_names() + wheel_actuator_names()
-  hip_scale: float = 0.45
+  hip_scale: float = 0.35
   """Position offset (rad) added to the default stance for a full action."""
   hip_kp: float = 40.0
-  hip_kd: float = 2.0
-  wheel_scale: float = 0.8
-  """Wheel torque (N*m) for a full action."""
+  # NB: the PD damping torque is applied through ctrl, i.e. it is an *explicit*
+  # damping term: with 17 N*m motors a large kd (2.0) exceeds the explicit
+  # stability bound (kd < 2*J/dt) and makes the closed-chain legs chatter, so it
+  # stays small; the model's joint damping does the rest.
+  hip_kd: float = 0.3
+  wheel_scale: float = 1.0
+  """Wheel torque (N*m) for a full action (the hub motor itself can do 3 N*m)."""
   joint_margin: float = 0.02
 
   def build(self, env) -> "WheelLegAction":
