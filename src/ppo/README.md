@@ -112,7 +112,22 @@ uv run python -m wheelleg_ppo.scripts.play --agent trained --checkpoint-file $CK
 | `--leg-length` | 虚拟腿长＝机身高度 (m) | 0.0572 … 0.0654 |
 | `--demo` | 忽略上面三个值，跑脚本化演示 | — |
 
-查看器起来后，Viser 的 `Command` 面板里勾 `Enable joystick` 还能用滑块实时改这三个量。
+查看器起来后，左上角 `Command` 面板里就是这三个量的滑块，**可以直接拖**：
+
+| 控件 | 作用 | 初始状态 |
+| --- | --- | --- |
+| `Enable joystick` | 勾上＝滑块接管指令 | 普通 play **默认已勾**（滑块初值＝你给的设定值，所以拖动立刻生效） |
+| `lin_vel_x (m/s)` | 前进速度设定值 | = `--vx` |
+| `ang_vel_z (rad/s)` | 偏航角速度设定值 | = `--wz` |
+| `leg_length (m)` | 虚拟腿长＝机身高度设定值 | = `--leg-length` |
+| `Stand` | 一键回站立（vx=wz=0，L0=标称） | — |
+| `current command` | 只读显示**当前实际生效**的指令 | 每 5 个控制步刷新 |
+
+- 普通 play（`Mjlab-WheelLeg`）：勾选框默认已开、滑块初值＝设定值 → **拖滑块即时改**；
+  取消勾选就回到命令行给的设定值。
+- `--demo`（`Mjlab-WheelLeg-Demo`）：勾选框默认关、脚本自己在跑；勾上就由滑块接管，
+  取消勾选脚本继续从当前段往下走。
+- 滑块范围就是训练时的指令范围（vx ±0.5 m/s、wz ±0.8 rad/s、L0 0.0572–0.0654 m）。
 
 > 注：mjlab 官方的 `python -m mjlab.scripts.play Mjlab-WheelLeg` 也能跑（`PlayConfig`
 > 里没有 env 字段，所以它只能用注册表里的默认指令＝站立）；要用自己的设定值就用上面这个

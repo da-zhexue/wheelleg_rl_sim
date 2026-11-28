@@ -163,26 +163,42 @@ class WheelLegCommand(CommandTerm):
       on_change: Callable[[], None] | None = None,
       request_action: Callable[[str, Any], None] | None = None,
   ) -> None:
-    """Joystick for the play demo: vx / yaw rate / virtual leg length."""
+    """Setpoint sliders for play: forward velocity / yaw rate / leg length.
+
+    The sliders start at the configured setpoint, and the joystick starts
+    *enabled* whenever play holds a fixed setpoint (so moving a slider takes
+    effect immediately).  With ``--demo`` (scripted sequence) it starts disabled
+    and moving the sliders only takes over once the box is ticked.
+    """
     del on_change, request_action
     from viser import Icon
 
     ranges = self.cfg.ranges
+    current = self.cfg.fixed_command or (
+        0.0,
+        0.0,
+        NOMINAL_LEG_LENGTH,
+    )
     axes = [
-        ("lin_vel_x", ranges.lin_vel_x[0], ranges.lin_vel_x[1], 0.05),
-        ("ang_vel_z", ranges.ang_vel_z[0], ranges.ang_vel_z[1], 0.1),
-        ("leg_length", ranges.leg_length[0], ranges.leg_length[1], 0.002),
+        ("lin_vel_x (m/s)", ranges.lin_vel_x[0], ranges.lin_vel_x[1], 0.05, current[0]),
+        ("ang_vel_z (rad/s)", ranges.ang_vel_z[0], ranges.ang_vel_z[1], 0.1, current[1]),
+        ("leg_length (m)", ranges.leg_length[0], ranges.leg_length[1], 0.001, current[2]),
     ]
     sliders = []
     with server.gui.add_folder(name.capitalize()):
-      enabled = server.gui.add_checkbox("Enable joystick", initial_value=False)
-      for label, lo, hi, step in axes:
+      enabled = server.gui.add_checkbox(
+          "Enable joystick", initial_value=self.cfg.fixed_command is not None
+      )
+      for label, lo, hi, step, value in axes:
         sliders.append(
             server.gui.add_slider(
-                label, min=lo, max=hi, step=step, initial_value=0.5 * (lo + hi)
+                label, min=lo, max=hi, step=step, initial_value=value
             )
         )
       zero = server.gui.add_button("Stand", icon=Icon.SQUARE_X)
+      readout = server.gui.add_text(
+          "current command", initial_value="--", disabled=True
+      )
 
       @zero.on_click
       def _(_) -> None:
@@ -193,6 +209,8 @@ class WheelLegCommand(CommandTerm):
     self._joystick_enabled = enabled
     self._joystick_sliders = sliders
     self._joystick_get_env_idx = get_env_idx
+    self._joystick_readout = readout
+    self._joystick_readout_counter = 0
 
   def compute(self, dt: float | torch.Tensor, env_ids: torch.Tensor | None = None) -> None:
     super().compute(dt, env_ids)
@@ -201,3 +219,10 @@ class WheelLegCommand(CommandTerm):
       idx = self._joystick_get_env_idx()
       for i, slider in enumerate(self._joystick_sliders):
         self._command[idx, i] = slider.value
+    # Show the command that is actually in effect (throttled to ~20 Hz).
+    readout = getattr(self, "_joystick_readout", None)
+    if readout is not None:
+      self._joystick_readout_counter = getattr(self, "_joystick_readout_counter", 0) + 1
+      if self._joystick_readout_counter % 5 == 0:
+        vx, wz, l0 = self._command[0].tolist()
+        readout.value = f"vx {vx:+.2f} m/s | wz {wz:+.2f} rad/s | L0 {l0:.4f} m"
