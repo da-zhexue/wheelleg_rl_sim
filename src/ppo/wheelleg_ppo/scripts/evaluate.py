@@ -74,9 +74,10 @@ def main() -> None:
   robot = base.scene["robot"]
   obs, _ = env.reset()
 
-  from wheelleg_ppo.tasks.state import attitude, lin_vel_robot_frame
+  from wheelleg_ppo.tasks.state import attitude, legs_state, lin_vel_robot_frame
 
   err_vx, err_wz, pitch_abs, roll_abs = [], [], [], []
+  err_l0, l0_mean, base_z_mean = [], [], []
   falls, rows = 0, []
   per_env_falls = torch.zeros(cfg.num_envs, dtype=torch.long, device=cfg.device)
   for step in range(cfg.steps):
@@ -94,8 +95,13 @@ def main() -> None:
     cmd = base.command_manager.get_command("command")
     vel = lin_vel_robot_frame(base)
     att = attitude(base)
+    L0 = legs_state(base)["L0"].mean(dim=-1)
+    base_z = robot.data.root_link_pos_w[:, 2]
     err_vx.append((vel[:, 0] - cmd[:, 0]).abs().mean().item())
     err_wz.append((att["yaw_rate"] - cmd[:, 1]).abs().mean().item())
+    err_l0.append((L0 - cmd[:, 2]).abs().mean().item())
+    l0_mean.append(L0.mean().item())
+    base_z_mean.append(base_z.mean().item())
     pitch_abs.append(att["pitch"].abs().mean().item())
     roll_abs.append(att["roll"].abs().mean().item())
     if step % 10 == 0 and cfg.csv:
@@ -118,6 +124,10 @@ def main() -> None:
   print(f"steps: {cfg.steps} ({cfg.steps * base.step_dt:.1f} s), envs: {cfg.num_envs}")
   print(f"  RMS |vx - vx*|      : {rms(err_vx):.3f} m/s")
   print(f"  RMS |wz - wz*|      : {rms(err_wz):.3f} rad/s")
+  print(f"  RMS |L0 - L0*|      : {rms(err_l0) * 1e3:.2f} mm"
+        f"   (L0 cmd {base.command_manager.get_command('command')[0, 2].item():.4f} m,"
+        f" actual {sum(l0_mean) / len(l0_mean):.4f} m)")
+  print(f"  mean base height    : {sum(base_z_mean) / len(base_z_mean):.4f} m")
   print(f"  mean |pitch|        : {sum(pitch_abs) / len(pitch_abs):.3f} rad")
   print(f"  mean |roll|         : {sum(roll_abs) / len(roll_abs):.3f} rad")
   print(f"  terminations        : {falls}  (per env: {per_env_falls.tolist()})")

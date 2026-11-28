@@ -15,6 +15,8 @@ from mjlab.envs.mdp.events import resolve_env_ids
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 from mjlab.utils.lab_api.math import quat_from_euler_xyz, quat_mul
 
+from .state import invalidate
+
 _DEFAULT_ASSET_CFG = SceneEntityCfg("robot")
 
 
@@ -43,6 +45,7 @@ def reset_base(
   pos = default[:, 0:3] + torch.stack([x, y, z], dim=-1) + env.scene.env_origins[env_ids]
   root_state = torch.cat([pos, quat, torch.zeros(n, 6, device=env.device)], dim=-1)
   asset.write_root_state_to_sim(root_state.to(torch.float32), env_ids=env_ids)
+  invalidate(env)
 
 
 def reset_joints(env, env_ids: torch.Tensor | None) -> None:
@@ -54,6 +57,7 @@ def reset_joints(env, env_ids: torch.Tensor | None) -> None:
       torch.zeros_like(asset.data.default_joint_vel[env_ids]),
       env_ids=env_ids,
   )
+  invalidate(env)
 
 
 def push(env, env_ids: torch.Tensor | None, velocity_range: dict[str, tuple[float, float]]) -> None:

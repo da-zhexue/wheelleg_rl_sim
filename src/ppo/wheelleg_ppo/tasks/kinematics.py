@@ -165,20 +165,20 @@ def leg_state(
     dq_e: torch.Tensor,
     eps: float = 1e-4,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-  """FK + analytic rates: -> (L0, leg_angle, dL0, dleg_angle)."""
+  """FK + rates: -> (L0, leg_angle, dL0, dleg_angle).
+
+  The rates are the directional derivative of the FK along the joint-velocity
+  direction, so only two extra FK evaluations are needed (per leg) instead of a
+  full 2x2 Jacobian.
+  """
   L0, angle, _ = leg_fk(geom, q_a, q_e)
-  L0_p, ang_p, _ = leg_fk(geom, q_a + eps, q_e)
-  L0_m, ang_m, _ = leg_fk(geom, q_a - eps, q_e)
-  dL_dq_a = (L0_p - L0_m) / (2.0 * eps)
-  dang_dq_a = (ang_p - ang_m) / (2.0 * eps)
 
-  L0_p, ang_p, _ = leg_fk(geom, q_a, q_e + eps)
-  L0_m, ang_m, _ = leg_fk(geom, q_a, q_e - eps)
-  dL_dq_e = (L0_p - L0_m) / (2.0 * eps)
-  dang_dq_e = (ang_p - ang_m) / (2.0 * eps)
-
-  dL0 = dL_dq_a * dq_a + dL_dq_e * dq_e
-  dangle = dang_dq_a * dq_a + dang_dq_e * dq_e
+  speed = torch.sqrt(dq_a * dq_a + dq_e * dq_e)
+  h = eps / torch.clamp(speed, min=1e-3)  # |h * dq| == eps
+  L0_p, ang_p, _ = leg_fk(geom, q_a + h * dq_a, q_e + h * dq_e)
+  L0_m, ang_m, _ = leg_fk(geom, q_a - h * dq_a, q_e - h * dq_e)
+  dL0 = (L0_p - L0_m) / (2.0 * eps)
+  dangle = (ang_p - ang_m) / (2.0 * eps)
   return L0, angle, dL0, dangle
 
 

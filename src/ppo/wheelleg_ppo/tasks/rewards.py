@@ -44,6 +44,13 @@ def track_leg_length(env, std: float = 0.006) -> torch.Tensor:
   return torch.exp(-torch.square(L0 - cmd) / std**2)
 
 
+def leg_length_abs(env) -> torch.Tensor:
+  """Linear leg-length error (keeps a gradient outside the Gaussian's kernel)."""
+  cmd = env.command_manager.get_command(COMMAND_NAME)[:, 2]
+  L0 = legs_state(env)["L0"].mean(dim=-1)
+  return torch.abs(L0 - cmd) * 100.0  # per cm of error
+
+
 def upright(env, std: float = 0.12) -> torch.Tensor:
   """Reward for staying upright (small pitch and roll)."""
   att = attitude(env)

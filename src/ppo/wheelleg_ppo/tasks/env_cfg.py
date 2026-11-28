@@ -38,15 +38,18 @@ from .robot import BASE_HEIGHT, get_wheelleg_robot_cfg
 DEFAULT_LEG_LENGTH = NOMINAL_LEG_LENGTH
 
 #: Demo script used by ``play`` (duration_s, (forward velocity, yaw rate, leg length)).
+#: The leg-length channel is limited to the band the 4-bar can actually hold with
+#: the +/-2 N*m hip motors (~0.055-0.062 m), so the crouch/tall entries sit inside it.
 PLAY_SEQUENCE: tuple[tuple[float, tuple[float, float, float]], ...] = (
-    (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH)),  # stand
+    (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH)),  # stand (nominal height)
+    (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH - 0.0025)),  # crouch (~5 % of body height)
+    (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH + 0.0020)),  # stand tall
+    (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH)),  # back to nominal
     (4.0, (0.35, 0.0, DEFAULT_LEG_LENGTH)),  # drive forward
     (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH)),  # stop
     (3.0, (0.0, 0.6, DEFAULT_LEG_LENGTH)),  # turn left
     (3.0, (0.0, -0.6, DEFAULT_LEG_LENGTH)),  # turn right
     (3.0, (-0.25, 0.0, DEFAULT_LEG_LENGTH)),  # reverse
-    (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH - 0.004)),  # crouch
-    (3.0, (0.0, 0.0, DEFAULT_LEG_LENGTH + 0.005)),  # stand tall
 )
 
 
@@ -172,7 +175,7 @@ def wheelleg_env_cfg(
         ranges=WheelLegCommandCfg.Ranges(
             lin_vel_x=(-0.5, 0.5),
             ang_vel_z=(-0.8, 0.8),
-            leg_length=(DEFAULT_LEG_LENGTH - 0.005, DEFAULT_LEG_LENGTH + 0.007),
+            leg_length=(DEFAULT_LEG_LENGTH - 0.0030, DEFAULT_LEG_LENGTH + 0.0024),
         ),
     )
   else:
@@ -183,7 +186,7 @@ def wheelleg_env_cfg(
         ranges=WheelLegCommandCfg.Ranges(
             lin_vel_x=(-0.5, 0.5),
             ang_vel_z=(-0.8, 0.8),
-            leg_length=(DEFAULT_LEG_LENGTH - 0.005, DEFAULT_LEG_LENGTH + 0.007),
+            leg_length=(DEFAULT_LEG_LENGTH - 0.0030, DEFAULT_LEG_LENGTH + 0.0024),
         ),
     )
   commands: dict[str, CommandTermCfg] = {"command": command_cfg}
@@ -230,8 +233,12 @@ def wheelleg_env_cfg(
           func=rew.track_yaw_rate, weight=2.0, params={"std": 0.6}
       ),
       "track_leg_length": RewardTermCfg(
-          func=rew.track_leg_length, weight=1.5, params={"std": 0.006}
+          func=rew.track_leg_length, weight=4.0, params={"std": 0.004}
       ),
+      # Linear leg-length error: without it the Gaussian is flat once the error
+      # exceeds ~2 std and the policy settles at a fixed squat instead of
+      # following the height command.
+      "leg_length_abs": RewardTermCfg(func=rew.leg_length_abs, weight=-1.5),
       "upright": RewardTermCfg(func=rew.upright, weight=1.0, params={"std": 0.30}),
       "pitch_l2": RewardTermCfg(func=rew.pitch_l2, weight=-4.0),
       "roll_l2": RewardTermCfg(func=rew.roll_l2, weight=-1.5),
@@ -241,7 +248,7 @@ def wheelleg_env_cfg(
       "leg_length_rate_l2": RewardTermCfg(func=rew.leg_length_rate_l2, weight=-0.2),
       "leg_angle_rate_l2": RewardTermCfg(func=rew.leg_angle_rate_l2, weight=-0.02),
       "joint_vel_l2": RewardTermCfg(func=rew.joint_vel_l2, weight=-1e-3),
-      "alive": RewardTermCfg(func=rew.alive, weight=0.5),
+      "alive": RewardTermCfg(func=rew.alive, weight=0.3),
   }
 
   # ------------------------------------------------------------------ terminations
