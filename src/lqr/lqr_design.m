@@ -1,6 +1,12 @@
 % Wheel-leg LQR design for the MuJoCo model (urdf/MuJoCo/robot/robot.xml).
 % Adapted from E:\Download\RM\wheelleg_dm\wheelleg.m with parameters measured
 % from the MJCF model (planar 3-body equivalent: wheel + virtual leg + body).
+%
+% NOTE: this script is now the *design/analysis* tool only.  controller.py takes
+% its gain from the STM32 firmware (wheelleg_lqr/APP/chassis_task.c, LQR_K[12])
+% and maps it onto this model with the same two polarity flips printed below, so
+% simulation and robot run the same numbers.  Section 8 shows that mapping and
+% checks it against the gain this script solves for.
 clear; clc;
 
 %% 1. Physical parameters measured from the MJCF model
@@ -147,3 +153,42 @@ fprintf('K = np.array([\n');
 fprintf('    [%.6f, %.6f, %.6f, %.6f, %.6f, %.6f],\n', K_mjcf(1,:));
 fprintf('    [%.6f, %.6f, %.6f, %.6f, %.6f, %.6f],\n', K_mjcf(2,:));
 fprintf('])\n');
+
+%% 8. controller.py's gain: the firmware's LQR_K, mapped onto this model
+% src/lqr/controller.py holds wheelleg_lqr/APP/chassis_task.c's LQR_K[12]
+% verbatim and applies sim_gain() to it: negate the wheel row's pitch pair
+% (firmware pitch is nose-down positive) and the hip row's leg-angle pair (the
+% robot's hip motors turn the other way).  Same two flips lqr_design_real.m and
+% the readme describe.
+K_fw = [-25.1483, -3.9164, 1.3709, 15.3445, 161.6179, 13.5250; ...
+         20.9227,  2.3179, 0.6141,  6.8591,  45.4753,  0.9607];
+K_sim_fw = K_fw;
+K_sim_fw(1, 5:6) = -K_sim_fw(1, 5:6);
+K_sim_fw(2, 1:2) = -K_sim_fw(2, 1:2);
+disp('--- controller.py LQR_K_SIM (law: T = LQR_K_SIM * err) ---');
+disp(K_sim_fw);
+
+% self-check: the same mapping applied to the design gain must return -K_mjcf
+K_design = [-23.237897, -2.182420, 1.748255, 17.840234, 20.933037, 2.614164; ...
+              3.831220,  0.369642, 0.485697,  4.917659, 19.632040, 0.875007];
+K_chk = K_design;
+K_chk(1, 5:6) = -K_chk(1, 5:6);
+K_chk(2, 1:2) = -K_chk(2, 1:2);
+err_map = max(abs(K_chk(:) + K_mjcf(:)));
+if err_map < 1e-6
+    tag = 'PASS';
+else
+    tag = 'FAIL';
+end
+fprintf('sim_gain(design) vs -K_mjcf: max|diff| = %.2e -> %s\n', err_map, tag);
+
+% per-channel comparison (sim basis: [theta_body, dtheta, x, dx, phi, dphi])
+fprintf('\n%-6s %10s %10s\n', 'channel', 'design', 'firmware');
+names = {'theta', 'dtheta', 'x', 'dx', 'phi', 'dphi'};
+for j = 1:6
+    fprintf('  %-8s  %+9.3f  %+9.3f   (wheel)\n', names{j}, -K_mjcf(1,j), K_sim_fw(1,j));
+end
+for j = 1:6
+    fprintf('  %-8s  %+9.3f  %+9.3f   (hip)\n', names{j}, -K_mjcf(2,j), K_sim_fw(2,j));
+end
+

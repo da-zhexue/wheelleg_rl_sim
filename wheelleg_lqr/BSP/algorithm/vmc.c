@@ -29,11 +29,9 @@ void VMC_calc_1(vmc_leg_t *vmc, const fp32 pitch, const fp32 pitchgyro, const fp
     vmc->A0 = 2.0f * vmc->l2*(vmc->XD - vmc->XB);
     vmc->B0 = 2.0f * vmc->l2*(vmc->YD - vmc->YB);
     vmc->C0 = vmc->l2 * vmc->l2 + vmc->lBD * vmc->lBD - vmc->l3 * vmc->l3;
-    /* C 点是两个以 B、D 为圆心的圆的交点，取“远离髋关节”的那一个（该腿膝盖朝上、
-     * 轮心在下方）。根号项取负号才是真实的装配支路；取正号得到的是镜像解，
-     * 其 L0 与真实腿长反相（会让腿长 PID 变成正反馈）。 */
+
     const fp32 disc = vmc->A0 * vmc->A0 + vmc->B0 * vmc->B0 - vmc->C0 * vmc->C0;
-    vmc->phi2 = 2.0f * atan2f((vmc->B0 - sqrtf(disc > 0.0f ? disc : 0.0f)), (vmc->A0 + vmc->C0));
+    vmc->phi2 = 2.0f * atan2f((vmc->B0 + sqrtf(disc > 0.0f ? disc : 0.0f)), (vmc->A0 + vmc->C0));
     vmc->phi3 = atan2f(vmc->YB - vmc->YD + vmc->l2 * arm_sin_f32(vmc->phi2), vmc->XB - vmc->XD + vmc->l2 * arm_cos_f32(vmc->phi2));
     //C点直角坐标
     vmc->XC = vmc->l1*arm_cos_f32(vmc->phi1) + vmc->l2 * arm_cos_f32(vmc->phi2);
@@ -42,7 +40,7 @@ void VMC_calc_1(vmc_leg_t *vmc, const fp32 pitch, const fp32 pitchgyro, const fp
     vmc->L0 = sqrtf((vmc->XC - vmc->l5/2.0f) * (vmc->XC - vmc->l5 / 2.0f) + vmc->YC * vmc->YC);
 
     vmc->phi0 = atan2f(vmc->YC, (vmc->XC - vmc->l5/2.0f));
-    vmc->alpha = PI/2.0f + vmc->phi0;   // 腿摆角：向前为正，与仿真 FK 的 leg_angle 一致
+    vmc->alpha = PI/2.0f - vmc->phi0;   // 腿摆角：向前为正，与仿真 FK 的 leg_angle 一致
 
     if(vmc->first_flag == 0)
     {
@@ -50,14 +48,12 @@ void VMC_calc_1(vmc_leg_t *vmc, const fp32 pitch, const fp32 pitchgyro, const fp
         vmc->first_flag = 1;
     }
     vmc->d_phi0 = (vmc->phi0 - vmc->last_phi0) / dt;//计算phi0变化率，d_phi0用于计算lqr需要的d_theta
-    vmc->d_alpha = vmc->d_phi0;         // 腿摆角速度，观测器用它把轮速换算到车体速度
+    vmc->d_alpha = 0.0f - vmc->d_phi0;         // 腿摆角速度，观测器用它把轮速换算到车体速度
 
-    /* LQR 状态：[腿摆角+俯仰] 及其角速度（与仿真 controller.py 的定义逐位一致）。
-     * 入参 Pitch 由 chassis_feedback_update 统一成“抬头为正”（见 IMU_PITCH_SIGN）。 */
-    vmc->theta = vmc->alpha + Pitch;
-    vmc->d_theta = vmc->d_alpha + PithGyro;
+    vmc->theta = PI/2.0f - Pitch - vmc->phi0;//得到状态变量1
+    vmc->d_theta = (-PithGyro - vmc->d_phi0);//得到状态变量2
 
-    vmc->last_phi0 = vmc->phi0 ;
+    vmc->last_phi0 = vmc->phi0;
 
     vmc->d_L0 = (vmc->L0 - vmc->last_L0) / dt;//腿长L0的一阶导数
     vmc->dd_L0 = (vmc->d_L0 - vmc->last_d_L0) / dt;//腿长L0的二阶导数

@@ -99,10 +99,95 @@ GEOMETRY: tuple[LegGeometry, ...] = (
     ),
 )
 
-LEG_LENGTH_RANGE: tuple[float, float] = (0.052, 0.070)
-"""Achievable virtual leg length of the diamond (from the FK sweep)."""
-
 NOMINAL_LEG_LENGTH: float = 0.5 * (GEOMETRY[0].L0_nominal + GEOMETRY[1].L0_nominal)
+"""Design stance of the asset (all hinge angles zero): 0.058435 m."""
+
+# ---------------------------------------------------------------- leg length --
+# Measured with ``src/ppo/tools/check_leg_geometry.py`` (CPU MuJoCo; the analytic
+# 4-bar FK of this module matches the compiled MJCF to 0.19 um):
+#
+#   * the diamond unfolds until both calf links line up with the thighs, which
+#     puts the wheel centre 0.208 m below the hips — the earlier (0.052, 0.070)
+#     here was the "leg stays vertical and near nominal" band the LQR controller
+#     of ``src/lqr`` used, not the mechanism range;
+#   * standing base height ~= L0 - 0.0082 m (the wheel just touches the ground).
+#
+# The training command range is 0.06-0.10 m (the operator's "0.6-1.0" in
+# decimetres) with 0.07 m as the default stance, which leaves a 40 mm stroke for
+# push-off — that stroke is what makes the jump/parkour task possible at all, so
+# do not narrow it back without measuring again.
+LEG_LENGTH_RANGE: tuple[float, float] = (0.0548, 0.2079)
+"""Whole-mechanism range of the virtual leg length (L0), measured."""
+
+LEG_LENGTH_SAFE_RANGE: tuple[float, float] = (0.0590, 0.1800)
+"""Symmetric (leg-vertical) branch with headroom before the 4-bar singularity."""
+
+DEFAULT_LEG_LENGTH: float = 0.070
+"""Default / design leg length of the parkour task (was NOMINAL_LEG_LENGTH)."""
+
+LEG_LENGTH_CMD_RANGE: tuple[float, float] = (0.060, 0.100)
+"""Leg-length command range used for training ("0.6-1.0" decimetres)."""
+
+LEG_STROKE: float = LEG_LENGTH_CMD_RANGE[1] - LEG_LENGTH_CMD_RANGE[0]
+"""Push-off budget of the task: 40 mm of usable leg extension."""
+
+#: Base-origin height with the wheels on the ground, measured per stance.
+_BASE_HEIGHT_BY_STANCE: tuple[tuple[float, float], ...] = (
+    (0.058434746, 0.0514),
+    (0.070, 0.061963),
+)
+
+#: Joint angles of the L0 = 0.070 stance, solved with the analytic 4-bar IK and
+#: verified in MuJoCo (``<connect>`` closure residual 0.00 um).  The 0.0584
+#: stance is the asset's own zero pose.
+STANCE_JOINTS_AT_DEFAULT: dict[str, float] = {
+    "thigh_joint_1": -0.297149,
+    "thigh_joint_2": 0.317141,
+    "calf_joint_1": -0.212423,
+    "calf_joint_2": 0.220229,
+    "thigh_joint_4": 0.467619,
+    "thigh_joint_3": -0.280129,
+    "calf_joint_4": -0.292669,
+    "calf_joint_3": -0.218036,
+}
+
+#: Hip angle change per metre of leg length on the symmetric branch, used to
+#: size the action scale (0.426 rad for the 0.06 -> 0.10 command range).
+HIP_ANGLE_PER_LEG_LENGTH: float = 0.426 / (LEG_LENGTH_CMD_RANGE[1] - LEG_LENGTH_CMD_RANGE[0])
+
+
+def stance_joint_pos(leg_length: float = DEFAULT_LEG_LENGTH) -> dict[str, float]:
+  """Joint angles of the symmetric stance at ``leg_length``.
+
+  Only the two stances that were measured and verified in MuJoCo are supported
+  (the asset's own 0.058435 m zero pose and the 0.070 m default); in between the
+  pose is linearly interpolated.  Anything else raises: regenerate the constants
+  with ``src/ppo/tools/check_leg_geometry.py`` before using a new stance, the
+  closed-chain knees are not analytic in ``L0``.
+  """
+  if math.isclose(leg_length, NOMINAL_LEG_LENGTH, abs_tol=1e-6):
+    return {name: 0.0 for name in STANCE_JOINTS_AT_DEFAULT}
+  if math.isclose(leg_length, DEFAULT_LEG_LENGTH, abs_tol=1e-6):
+    return dict(STANCE_JOINTS_AT_DEFAULT)
+  raise ValueError(
+      f"no measured stance for L0={leg_length:.6f} m; supported:"
+      f" {NOMINAL_LEG_LENGTH:.6f} (asset zero pose) and {DEFAULT_LEG_LENGTH}."
+      " Regenerate the constants with src/ppo/tools/check_leg_geometry.py."
+  )
+
+
+def stance_base_height(leg_length: float = DEFAULT_LEG_LENGTH) -> float:
+  """Base-origin height (m) of the symmetric stance at ``leg_length``."""
+  points = _BASE_HEIGHT_BY_STANCE
+  if leg_length <= points[0][0]:
+    return points[0][1]
+  if leg_length >= points[-1][0]:
+    return points[-1][1]
+  for (l0, h0), (l1, h1) in zip(points[:-1], points[1:]):
+    if l0 <= leg_length <= l1:
+      t = (leg_length - l0) / (l1 - l0)
+      return h0 + t * (h1 - h0)
+  return points[-1][1]
 
 
 def hip_joint_names() -> tuple[str, ...]:

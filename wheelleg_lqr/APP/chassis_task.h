@@ -20,7 +20,7 @@
 #define RC_KEY_STOP PSB_BLUE  // 叉：按一次 start_flag 清 0
 #define RC_KEY_JUMP PSB_R2    // RT：按一次 jump_flag / jump_flag2 置 1
 
-#define CHASSIS_DELAY_CNT 2.0f
+#define CHASSIS_DELAY_CNT 1.0f
 
 /* ==================== 机器真实参数（来自 SolidWorks 模型 / 仿真） ====================
  * 数据源：wheelleg_rlsim/urdf/MuJoCo/robot/robot.xml（由整机 CAD 导出）
@@ -39,23 +39,23 @@
 #define PITCH_OFFSET 0.0f // 平衡点俯仰偏置（仿真 PITCH_COMPENSATION = 0，实车重心偏了再调）
 /* 俯仰角符号：把 ins.Roll 统一成“抬头为正”（仿真 controller.py 的约定）。
  * 默认 -1 表示 ins.Roll 低头为正；若上车发现俯仰反馈方向相反，改成 +1.0f。 */
-#define IMU_PITCH_SIGN (-1.0f)
+#define IMU_PITCH_SIGN (1.0f)
 
 #define ROLL_LIMIT 0.4f
-#define LEG_LEN_MAX 0.070f // 四杆腿虚拟腿长机械上限，单位为m
-#define LEG_LEN_MIN 0.052f // 四杆腿虚拟腿长机械下限，单位为m
+#define LEG_LEN_MAX 0.120f // 四杆腿虚拟腿长机械上限，单位为m
+#define LEG_LEN_MIN 0.062f // 四杆腿虚拟腿长机械下限，单位为m
 #define WHEEL_TORCH_LIMIT 0.8f // 轮端扭矩限幅，单位为N*m，与仿真的 MAX_WHEEL_TORQUE 一致（硬件 VESC 50A 限流约 1.77 N*m）
 #define F0_TORCH_LIMIT 100.0f // VMC计算得到的F0的扭矩限制
-#define JOINT_TORCH_LIMIT_DEFAULT 2.0f // 关节电机扭矩限制的默认值，单位为N*m，与仿真的 MAX_HIP_TORQUE 一致（RS02 峰值 17 N*m）
+#define JOINT_TORCH_LIMIT_DEFAULT 0.8f // 关节电机扭矩限制的默认值，单位为N*m，与仿真的 MAX_HIP_TORQUE 一致（RS02 峰值 17 N*m）
 #define JOINT_TORCH_LIMIT_JUMP 6.0f // 跳跃时的关节扭矩限制，单位为N*m（RS02 额定 6 N*m）
-#define DEFAULT_LEG_LEN 0.0584f // 默认腿长，单位为m（CAD 站立位）
+#define DEFAULT_LEG_LEN 0.0704f // 默认腿长，单位为m（CAD 站立位）
 
-#define JUMP_1_LEG_LEN 0.0530f // 跳跃第一阶段压缩时的腿长，单位为m
-#define JUMP_1_LEG_BOUNDER 0.0550f // 跳跃第一阶段认为压缩完成时腿长的边界值，单位为m
-#define JUMP_2_LEG_LEN 0.0670f // 跳跃第二阶段伸展时的腿长，单位为m
-#define JUMP_2_LEG_BOUNDER 0.0620f // 跳跃第二阶段认为伸展完成时腿长的边界值，单位为m
-#define JUMP_3_LEG_LEN 0.0540f // 跳跃第三阶段恢复时的腿长，单位为m
-#define JUMP_3_LEG_BOUNDER 0.0560f // 跳跃第三阶段认为恢复完成时腿长的边界值，单位为m
+#define JUMP_1_LEG_LEN 0.0730f // 跳跃第一阶段压缩时的腿长，单位为m
+#define JUMP_1_LEG_BOUNDER 0.0750f // 跳跃第一阶段认为压缩完成时腿长的边界值，单位为m
+#define JUMP_2_LEG_LEN 0.0770f // 跳跃第二阶段伸展时的腿长，单位为m
+#define JUMP_2_LEG_BOUNDER 0.0820f // 跳跃第二阶段认为伸展完成时腿长的边界值，单位为m
+#define JUMP_3_LEG_LEN 0.0740f // 跳跃第三阶段恢复时的腿长，单位为m
+#define JUMP_3_LEG_BOUNDER 0.0760f // 跳跃第三阶段认为恢复完成时腿长的边界值，单位为m
 
 #define CHASSIS_CTRL_LOOP 1
 

@@ -72,6 +72,7 @@ void vesc_callback(const uint8_t* rx_data, uint32_t id, void* arg)
     {
         case CAN_PACKET_STATUS:
             vesc_packet_1_handler(rx_data, packet);
+            packet->cnt++;
             break;
         default:
             break;

@@ -14,7 +14,7 @@ export MUJOCO_GL="${MUJOCO_GL:-egl}"
 
 CKPT="${1:-}"
 if [ -z "$CKPT" ]; then
-  CKPT="$(ls -t "$HERE"/logs/wheelleg_ppo/*/*.pt 2>/dev/null | head -1)"
+  CKPT="$(ls -t "$HERE"/logs/wheelleg_*/*/*.pt 2>/dev/null | head -1)"
 fi
 if [ -z "$CKPT" ] || [ ! -f "$CKPT" ]; then
   echo "checkpoint not found: $CKPT" >&2
@@ -30,11 +30,24 @@ run() {
     | grep -E "RMS|mean \||terminations|episode length" || true
 }
 
-run --steps 3000 --vx 0.0 --wz 0.0
-run --steps 2000 --vx 0.30 --wz 0.0
-run --steps 2000 --vx -0.25 --wz 0.0
-run --steps 2000 --vx 0.0 --wz 0.5
-run --steps 2000 --vx 0.25 --wz 0.3
+# TASK=legacy  -> 旧 checkpoint 的配置（0.0584 m 站姿、+-5 mm 指令）
+# TASK=parkour -> 复杂地形任务（自动切换到 Mjlab-WheelLeg-Parkour 的 play 配置）
+TASK="${TASK:-flat}"
+TASK_FLAG=""
+[ "$TASK" = "parkour" ] && TASK_FLAG="--parkour"
+
+run --steps 3000 --vx 0.0 --wz 0.0 $TASK_FLAG
+run --steps 2000 --vx 0.30 --wz 0.0 $TASK_FLAG
+run --steps 2000 --vx -0.25 --wz 0.0 $TASK_FLAG
+run --steps 2000 --vx 0.0 --wz 0.5 $TASK_FLAG
+run --steps 2000 --vx 0.25 --wz 0.3 $TASK_FLAG
+
+if [ "$TASK" = "parkour" ]; then
+  # 复杂地形：更高的速度指令 + 三个腿长，检查坡/沟/落地
+  run --steps 3000 --vx 0.60 --wz 0.0 --leg-length 0.070
+  run --steps 3000 --vx 0.60 --wz 0.0 --leg-length 0.085
+  run --steps 3000 --vx 0.60 --wz 0.0 --leg-length 0.060
+fi
 
 if [ "${VIDEO:-0}" = "1" ]; then
   echo "--- rendering demo video ---"

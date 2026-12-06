@@ -1,0 +1,21 @@
+# Upper-computer (上位机) dependencies for src/ctrl
+#
+#   pip install -r src/ctrl/requirements.txt
+#
+# numpy is the only hard requirement: protocol / model / policy / controller are
+# pure numpy.  The other three are imported lazily and every one of them has an
+# injection point, so the test suite (and any offline replay) runs without them:
+#   * torch     -> only to read the .pt checkpoint      (WheelLegController(actor=<built>))
+#   * pyserial  -> only to open the STM32 USB VCP port  (WheelLegController(link=<transport>))
+#   * pygame    -> only to read the Xbox gamepad        (XboxJoystick(backend=<backend>))
+
+numpy>=1.24
+
+# Policy checkpoints (torch.save format).
+torch>=2.0
+
+# USB virtual COM port of the STM32 (CDC).
+pyserial>=3.5
+
+# Xbox gamepad (pygame 2.x is SDL2 based).
+pygame>=2.1

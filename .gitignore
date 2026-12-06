@@ -1,5 +1,8 @@
 ﻿# Python
-__pycache__/
+**/__pycache__/
+.vscode/
+.pytest_cache/
+**cache/
 *.py[cod]
 *.egg-info/
 .venv/
@@ -12,3 +15,5 @@ videos/
 # misc
 *.asv
 .DS_Store
+
+fudan_rl_wheel_leg/

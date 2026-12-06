@@ -18,9 +18,9 @@ REPO="$(cd "$HERE/../.." && pwd)"                         # .../wheelleg_rlsim
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"  # mjlab 靠它决定用 GPU，缺省会退回 CPU
 export MUJOCO_GL="${MUJOCO_GL:-egl}"
 
-TASK="Mjlab-WheelLeg"
+TASK="${TASK:-Mjlab-WheelLeg}"
 NUM_ENVS="${NUM_ENVS:-4096}"
-ITERS="${ITERS:-1500}"
+ITERS="${ITERS:-3000}"
 SAVE_INTERVAL="${SAVE_INTERVAL:-50}"
 RUN_NAME="${RUN_NAME:-$(date +%m%d_%H%M)}"
 LOG_ROOT="${LOG_ROOT:-$HERE/logs}"
@@ -38,7 +38,7 @@ echo "[train] cuda      : $CUDA_VISIBLE_DEVICES  ($(nvidia-smi --query-gpu=name 
 
 uv run python -m mjlab.scripts.train "$TASK" \
   --log-root "$LOG_ROOT" \
-  --agent.experiment-name wheelleg_ppo \
+  --agent.experiment-name "${EXP:-wheelleg_ppo}" \
   --agent.run-name "$RUN_NAME" \
   --agent.max-iterations "$ITERS" \
   --agent.num-steps-per-env "$NUM_STEPS" \

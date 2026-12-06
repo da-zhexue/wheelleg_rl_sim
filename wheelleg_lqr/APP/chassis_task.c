@@ -1,6 +1,7 @@
 #include "chassis_task.h"
 #include "Power_Ctrl/switch_power.h"
 #include "arm_math.h"
+#include "fdcan.h"
 #include "lqr.h"
 #include "user_lib.h"
 #include "observe_task.h"
@@ -11,7 +12,7 @@
  * 100 / 0.002 s = 50000。 */
 const pid_config leg_pid_config = {.mode = PID_POSITION, .kp = 5000.0f, .ki = 0.0f, .kd = 50000.0f, .max_out = 100.0f, .max_iout = 0.0f, .deadzone = 0.0f, .out_limit_delta_N = 40.0f, .out_limit_delta_P = 40.0f};
 const pid_config tp_pid_config = {.mode = PID_POSITION, .kp = 10.0f, .ki = 0.0f, .kd = 1.0f, .max_out = 2.0f, .max_iout = 0.0f, .deadzone = 0.0f, .out_limit_delta_N = 40.0f, .out_limit_delta_P = 40.0f};
-const pid_config turn_pid_config = {.mode = PID_POSITION, .kp = 2.0f, .ki = 0.0f, .kd = 0.4f, .max_out = 0.8f, .max_iout = 0.0f, .deadzone = 0.0f, .out_limit_delta_N = 40.0f, .out_limit_delta_P = 40.0f};
+const pid_config turn_pid_config = {.mode = PID_POSITION, .kp = 2.0f, .ki = 0.0f, .kd = 10.0f, .max_out = 0.8f, .max_iout = 0.0f, .deadzone = 0.0f, .out_limit_delta_N = 40.0f, .out_limit_delta_P = 40.0f};
 const pid_config roll_pid_config = {.mode = PID_POSITION, .kp = 30.0f, .ki = 0.0f, .kd = 10.0f, .max_out = 100.0f, .max_iout = 0.0f, .deadzone = 0.0f, .out_limit_delta_N = 40.0f, .out_limit_delta_P = 40.0f};
 
 /* =============================== LQR 反馈矩阵 ===============================
@@ -36,9 +37,15 @@ const pid_config roll_pid_config = {.mode = PID_POSITION, .kp = 30.0f, .ki = 0.0
  * 上车前请离地验证方向：车体前倾时轮子应向前加速，后仰时轮子应向后；
  * 若某一通道方向相反，把对应一整行 6 个数同时取反即可。
  * ========================================================================== */
+// const fp32 LQR_K[12] = {
+//     -23.237897f, -2.182420f,  1.748255f,  17.840234f, 20.933037f, 2.614164f,  // 轮端 T_w
+//      3.831220f, 0.369642f,  0.485697f,   4.917659f,  19.632040f,  0.875007f   // 髋关节 T_p
+// };
+// -25.1483f, -3.9164f,  1.3709f, 15.3445f, 161.6179f, 13.5250f, // 轮端 T_w
+//     20.9227f, 2.3179f,  0.6141f, 6.8591f, 45.4753f,  0.9607f   // 髋关节 T_p
 const fp32 LQR_K[12] = {
-    -23.237897f, -2.182420f,  1.748255f,  17.840234f, -20.933037f, -2.614164f,  // 轮端 T_w
-     -3.831220f, -0.369642f,  0.485697f,   4.917659f,  19.632040f,  0.875007f   // 髋关节 T_p
+    -25.1483f, -0.9164f,  1.3709f, 15.3445f, 161.6179f, 13.5250f, // 轮端 T_w
+     20.9227f, 2.3179f,  0.6141f, 6.8591f, 45.4753f,  0.9607f   // 髋关节 T_p
 };
 float LQR_K_R[12], LQR_K_L[12];
 
@@ -104,7 +111,7 @@ void chassisL_task(void *argument)
         chassis_feedback_update(LEFT);
         // chassis_rc_update(); // 手柄读帧阻塞且驱动不可重入，遥控输入统一放在右腿任务里处理
         chassis_T_calc(LEFT);
-        // chassis_jump(LEFT);
+        chassis_jump(LEFT);
         // chassis_offground_detect(LEFT);
         chassis_motor_torque_calc(LEFT);
         chassis_motor_control(LEFT);
@@ -121,7 +128,7 @@ void chassisR_task(void *argument)
         chassis_feedback_update(RIGHT);
         chassis_rc_update(); // 唯一的遥控输入刷新点，两个腿任务共用这里算出的 chassis.ctrl
         chassis_T_calc(RIGHT);
-        // chassis_jump(RIGHT);
+        chassis_jump(RIGHT);
         // chassis_offground_detect(RIGHT);
         chassis_motor_torque_calc(RIGHT);
         chassis_motor_control(RIGHT);
@@ -254,17 +261,17 @@ void chassis_T_calc(const uint8_t leg)
     {
         VMC_calc_1(chassis.vmc_r, chassis.ctrl.pitchR, chassis.ctrl.pitchgyroR, CHASSIS_CTRL_LOOP * CHASSIS_DELAY_CNT / 1000.0f); // 发送时还有个延时
 
-        // chassis.ctrl.turn_T = PID_calc(&chassis.turn_pid, chassis.ctrl.total_yaw, chassis.ctrl.turn_set);
+        chassis.ctrl.turn_T = PID_calc(&chassis.turn_pid, chassis.ctrl.total_yaw, chassis.ctrl.turn_set);
         // chassis.ctrl.roll_f0 = PID_calc(&chassis.roll_pid, chassis.ctrl.roll, chassis.ctrl.roll_set);
 
         // 先不加
         fp32 turn_err = chassis.ctrl.turn_set - chassis.ctrl.total_yaw;
         if (turn_err > PI) turn_err -= 2.0f * PI;      // 与仿真一致：先把角度误差卷绕到 ±pi
         else if (turn_err < -PI) turn_err += 2.0f * PI;
-        chassis.ctrl.turn_T = chassis.turn_pid.Kp * turn_err - chassis.turn_pid.Kd * chassis.ins->ins.Gyro[2]; // 达妙表示这样计算更稳一点？
+        // chassis.ctrl.turn_T = chassis.turn_pid.Kp * turn_err - chassis.turn_pid.Kd * chassis.ins->ins.Gyro[2]; // 达妙表示这样计算更稳一点？
         // chassis.ctrl.roll_f0 = chassis.roll_pid.Kp * (chassis.ctrl.roll_set - chassis.ctrl.roll) - chassis.roll_pid.Kd * chassis.ins->ins.Gyro[0];
         // float_constrain(&chassis.ctrl.roll_f0, -chassis.roll_pid.max_out, chassis.roll_pid.max_out);
-        chassis.ctrl.leg_tp = PID_calc(&chassis.tp_pid, chassis.ctrl.theta_err, 0.0f);
+        // chassis.ctrl.leg_tp = PID_calc(&chassis.tp_pid, chassis.ctrl.theta_err, 0.0f);
 
         const fp32 err_right[6] = {chassis.vmc_r->theta - 0.0f, chassis.vmc_r->d_theta - 0.0f,
             chassis.ctrl.x_filter - chassis.ctrl.x_set, chassis.ctrl.v_filter - chassis.ctrl.v_set * V_COE, // 不知道为什么乘了个系数
@@ -272,7 +279,7 @@ void chassis_T_calc(const uint8_t leg)
         LQR_Calc(chassis.ctrl.right_T, LQR_K_R, err_right);
 
         chassis.ctrl.right_T[1] = chassis.ctrl.right_T[1] + chassis.ctrl.leg_tp;
-        chassis.ctrl.right_T[0] = chassis.ctrl.right_T[0] - chassis.ctrl.turn_T;
+        chassis.ctrl.right_T[0] = chassis.ctrl.right_T[0] + chassis.ctrl.turn_T;
         chassis.vmc_r->Tp = chassis.ctrl.right_T[1];
         float_constrain(&chassis.ctrl.right_T[0], -WHEEL_TORCH_LIMIT, WHEEL_TORCH_LIMIT);
     }
@@ -286,7 +293,7 @@ void chassis_T_calc(const uint8_t leg)
         LQR_Calc(chassis.ctrl.left_T, LQR_K_L, err_left);
 
         chassis.ctrl.left_T[1] = chassis.ctrl.left_T[1] + chassis.ctrl.leg_tp;
-        chassis.ctrl.left_T[0] = chassis.ctrl.left_T[0] - chassis.ctrl.turn_T;
+        chassis.ctrl.left_T[0] = chassis.ctrl.left_T[0] + chassis.ctrl.turn_T;
         chassis.vmc_l->Tp = chassis.ctrl.left_T[1];
         float_constrain(&chassis.ctrl.left_T[0], -WHEEL_TORCH_LIMIT, WHEEL_TORCH_LIMIT);
     }
@@ -503,29 +510,47 @@ void chassis_motor_control(const uint8_t leg)
     {
         if (leg == RIGHT)
         {
-            // rs02_ctrl_move_private(chassis.joint_motor_right[1], 0.0f, 0.0f, chassis.vmc_r->torque_set[0],0.0f, 0.0f); // 逆时针转为正
-            // rs02_ctrl_move_private(chassis.joint_motor_right[0], 0.0f, 0.0f,chassis.vmc_r->torque_set[1], 0.0f, 0.0f); // 串联腿前电机控后腿，后电机控前腿
-
-            rs02_ctrl_move_private(chassis.joint_motor_right[0], 0.0f, 0.0f, 0.0f,0.0f, 0.0f); // 逆时针转为正
-            rs02_ctrl_move_private(chassis.joint_motor_right[1], 0.0f, 0.0f,0.0f, 0.0f, 0.0f);
-            osDelay(CHASSIS_CTRL_LOOP);
-            //vesc_current_ctrl(chassis.wheel_motor_right, chassis.ctrl.right_T[0] * VESC_TORQUE_COE); // 逆时针转为正
-            vesc_current_ctrl(chassis.wheel_motor_right, 0.0f);
+            rs02_ctrl_move_private(chassis.joint_motor_right[1], 0.0f, 0.0f, chassis.vmc_r->torque_set[0],0.0f, 0.0f); // 逆时针转为正
+            rs02_ctrl_move_private(chassis.joint_motor_right[0], 0.0f, 0.0f,chassis.vmc_r->torque_set[1], 0.0f, 0.0f);
+            // rs02_ctrl_move_private(chassis.joint_motor_right[0], 0.0f, 0.0f, 0.0f,0.0f, 0.0f); // 逆时针转为正
+            // rs02_ctrl_move_private(chassis.joint_motor_right[1], 0.0f, 0.0f,0.0f, 0.0f, 0.0f);
+            //osDelay(CHASSIS_CTRL_LOOP);
+            vesc_current_ctrl(chassis.wheel_motor_right, chassis.ctrl.right_T[0] * VESC_TORQUE_COE);
         }
         else if (leg == LEFT)
         {
-            // rs02_ctrl_move_private(chassis.joint_motor_left[0], 0.0f, 0.0f,chassis.vmc_l->torque_set[0], 0.0f, 0.0f); // 左腿VMC建模与右腿翻转，对应电机不同
-            // rs02_ctrl_move_private(chassis.joint_motor_left[1], 0.0f, 0.0f,chassis.vmc_l->torque_set[1], 0.0f, 0.0f);
-            rs02_ctrl_move_private(chassis.joint_motor_left[0], 0.0f, 0.0f,0.0f, 0.0f, 0.0f); // 左腿VMC建模与右腿翻转，对应电机不同
-            rs02_ctrl_move_private(chassis.joint_motor_left[1], 0.0f, 0.0f,0.0f, 0.0f, 0.0f);
-            osDelay(CHASSIS_CTRL_LOOP);
-            //vesc_current_ctrl(chassis.wheel_motor_left, chassis.ctrl.left_T[0] * VESC_TORQUE_COE);
-            vesc_current_ctrl(chassis.wheel_motor_left, 0.0f);
-            // const fp32 vofa_send[6] = {chassis.vmc_r->torque_set[0], chassis.vmc_r->torque_set[1], chassis.ctrl.right_T[0] ,chassis.ctrl.pitchR, chassis.vmc_r->theta, chassis.ctrl.v_filter};
-            const fp32 vofa_send[6] = {chassis.joint_motor_right[0]->ecd.pos, chassis.joint_motor_right[1]->ecd.pos, chassis.joint_motor_left[0]->ecd.pos , chassis.joint_motor_left[1]->ecd.pos, (fp32)chassis.wheel_motor_right->packet.packet_1.erpm, (fp32)chassis.wheel_motor_left->packet.packet_1.erpm};
-            // pitch实为roll、右倾为正；roll实为pitch、向下倾为正；yaw左转为正
-            // gyro三者分别是roll、pitch、yaw
-            vofa_usb_print(vofa_send);
+            rs02_ctrl_move_private(chassis.joint_motor_left[0], 0.0f, 0.0f,chassis.vmc_l->torque_set[0], 0.0f, 0.0f); // 左腿VMC建模与右腿翻转，对应电机不同
+            rs02_ctrl_move_private(chassis.joint_motor_left[1], 0.0f, 0.0f,chassis.vmc_l->torque_set[1], 0.0f, 0.0f);
+            // rs02_ctrl_move_private(chassis.joint_motor_left[1], 0.0f, 0.0f,0.0f, 0.0f, 0.0f); // 左腿VMC建模与右腿翻转，对应电机不同
+            // rs02_ctrl_move_private(chassis.joint_motor_left[0], 0.0f, 0.0f,0.0f, 0.0f, 0.0f);
+            //osDelay(CHASSIS_CTRL_LOOP);
+            vesc_current_ctrl(chassis.wheel_motor_left, chassis.ctrl.left_T[0] * VESC_TORQUE_COE);
         }
+    }
+    // if (chassis.ctrl.start_flag)
+    // {
+    //     if (leg == RIGHT)
+    //     {
+    //         rs02_ctrl_move_private(chassis.joint_motor_right[0], 0.0f, 0.0f, 0.0f,0.0f, 0.0f); // 逆时针转为正
+    //         rs02_ctrl_move_private(chassis.joint_motor_right[1], 0.0f, 0.0f,0.0f, 0.0f, 0.0f);
+    //         osDelay(CHASSIS_CTRL_LOOP);
+    //         vesc_current_ctrl(chassis.wheel_motor_right, chassis.ctrl.right_T[0] * VESC_TORQUE_COE);
+    //     }
+    //     else if (leg == LEFT)
+    //     {
+    //         rs02_ctrl_move_private(chassis.joint_motor_left[1], 0.0f, 0.0f,0.0f, 0.0f, 0.0f); // 左腿VMC建模与右腿翻转，对应电机不同
+    //         rs02_ctrl_move_private(chassis.joint_motor_left[0], 0.0f, 0.0f,0.0f, 0.0f, 0.0f);
+    //         osDelay(CHASSIS_CTRL_LOOP);
+    //         vesc_current_ctrl(chassis.wheel_motor_left, chassis.ctrl.left_T[0] * VESC_TORQUE_COE);
+    //     }
+    // }
+    if (leg == LEFT)
+    {
+        //const fp32 vofa_send[6] = {chassis.wheel_motor_right->packet.packet_1.erpm, chassis.wheel_motor_left->packet.packet_1.erpm, (fp32)ecr, (fp32)lec_err_cnt, chassis.ctrl.right_T[0], chassis.ctrl.left_T[0]};
+        //const fp32 vofa_send[6] = {chassis.joint_motor_right[0]->ecd.pos, chassis.joint_motor_right[1]->ecd.pos, chassis.joint_motor_left[0]->ecd.pos, chassis.joint_motor_left[1]->ecd.pos, chassis.vmc_l->theta, chassis.vmc_l->L0};
+        const fp32 vofa_send[6] = {chassis.ctrl.v_filter, chassis.ctrl.x_filter, chassis.ctrl.left_T[0], chassis.ctrl.right_T[0], chassis.ctrl.turn_T, chassis.ctrl.total_yaw};
+        // pitch实为roll、右倾为正；roll实为pitch、向下倾为正；yaw左转为正
+        // gyro三者分别是roll、pitch、yaw
+        vofa_usb_print(vofa_send);
     }
 }

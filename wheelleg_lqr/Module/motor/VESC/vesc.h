@@ -15,7 +15,7 @@
 #define VESC_KT (9.5493f / VESC_MOTOR_KV)
 
 /* 轮端力矩 T_w[N·m] -> 相电流指令 I[A]：I = T_w / (Kt·GEAR·EFF) = 28.274·T_w */
-#define VESC_TORQUE_COE (1.0f / (VESC_KT * VESC_GEAR_RATIO * VESC_DRIVE_EFF))
+#define VESC_TORQUE_COE 5.0f//(1.0f / (VESC_KT * VESC_GEAR_RATIO * VESC_DRIVE_EFF))
 
 /* erpm -> 轮端角速度：erpm / VESC_SPEED_COE · (π/180) = ω[rad/s]
  * 即 VESC_SPEED_COE = 轮子每 °/s 对应的 erpm = POLE_PAIRS·GEAR_RATIO/6 = 1.1667 */
@@ -51,6 +51,7 @@ typedef struct
 typedef struct
 {
     vesc_packet_1 packet_1;
+    uint32_t cnt;
 }vesc_packet_t;
 
 typedef struct

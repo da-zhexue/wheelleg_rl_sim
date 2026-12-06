@@ -21,7 +21,8 @@ import wheelleg_ppo.tasks  # noqa: F401  (registers the tasks)
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 from mjlab.tasks.registry import load_env_cfg, load_rl_cfg, load_runner_cls
-from wheelleg_ppo.tasks import TASK_ID
+from wheelleg_ppo.tasks import PARKOUR_TASK_ID, TASK_ID
+from wheelleg_ppo.tasks.kinematics import DEFAULT_LEG_LENGTH
 
 
 @dataclass
@@ -37,26 +38,29 @@ class EvalConfig:
   """Fixed yaw-rate command (rad/s); None keeps the demo script."""
   leg_length: float | None = None
   """Fixed virtual leg length command (m); None keeps the demo script."""
+  parkour: bool = False
+  """Evaluate the complex-terrain task instead of the flat one."""
 
 
 def main() -> None:
   cfg = tyro.cli(EvalConfig, config=mjlab.TYRO_FLAGS)
 
-  env_cfg = load_env_cfg(TASK_ID, play=True)
+  task_id = PARKOUR_TASK_ID if cfg.parkour else TASK_ID
+  env_cfg = load_env_cfg(task_id, play=True)
   env_cfg.scene.num_envs = cfg.num_envs
   cmd_cfg = env_cfg.commands["command"]
-  base_cmd = cmd_cfg.fixed_command or (0.0, 0.0, 0.058434746)
+  base_cmd = cmd_cfg.fixed_command or (0.0, 0.0, DEFAULT_LEG_LENGTH)
   cmd_cfg.play_sequence = None
   cmd_cfg.fixed_command = (
       base_cmd[0] if cfg.vx is None else cfg.vx,
       base_cmd[1] if cfg.wz is None else cfg.wz,
       base_cmd[2] if cfg.leg_length is None else cfg.leg_length,
   )
-  agent_cfg = load_rl_cfg(TASK_ID)
+  agent_cfg = load_rl_cfg(task_id)
   env = ManagerBasedRlEnv(cfg=env_cfg, device=cfg.device)
   env = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
 
-  runner_cls = load_runner_cls(TASK_ID) or MjlabOnPolicyRunner
+  runner_cls = load_runner_cls(task_id) or MjlabOnPolicyRunner
   runner = runner_cls(env, asdict(agent_cfg), device=cfg.device)
   runner.load(
       str(Path(cfg.checkpoint)),

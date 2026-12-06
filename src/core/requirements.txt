@@ -1,0 +1,9 @@
+# src/core 的额外依赖（手柄/策略/串口那部分见 src/ctrl/requirements.txt）
+#
+#   pip install -r src/ctrl/requirements.txt
+#   pip install -r src/core/requirements.txt
+#
+# mujoco 只在 core.sim（策略仿真）和 core.teleop_real --mirror（真机镜像窗口）里
+# 惰性导入，所以纯真机遥控（不带 --mirror）不需要它。
+
+mujoco>=3.1

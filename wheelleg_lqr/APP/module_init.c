@@ -20,10 +20,10 @@ void Modules_Init(void) {
 
     rs02_init(&hfdcan1, 0x02, 0xFD, RS02_MODE_MIT, RS02_PROTOCOL_PRIVATE); // 左前
     rs02_init(&hfdcan1, 0x04, 0xFD, RS02_MODE_MIT, RS02_PROTOCOL_PRIVATE); // 左后
-    rs02_init(&hfdcan2, 0x01, 0xFD, RS02_MODE_MIT, RS02_PROTOCOL_PRIVATE); // 右前
-    rs02_init(&hfdcan2, 0x03, 0xFD, RS02_MODE_MIT, RS02_PROTOCOL_PRIVATE); // 右后
+    rs02_init(&hfdcan1, 0x01, 0xFD, RS02_MODE_MIT, RS02_PROTOCOL_PRIVATE); // 右前
+    rs02_init(&hfdcan1, 0x03, 0xFD, RS02_MODE_MIT, RS02_PROTOCOL_PRIVATE); // 右后
 
-    vesc_init(0x1A, &hfdcan1); // 左轮
+    vesc_init(0x1A, &hfdcan2); // 左轮
     vesc_init(0x19, &hfdcan2); // 右轮
 
     WS2812_SPI_Init(1);
